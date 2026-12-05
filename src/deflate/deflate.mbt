@@ -102,8 +102,8 @@ pub fn Deflater::compress(
     data
   } else {
     let joined = Buffer::Buffer(capacity=total)
-    joined.write_bytes(self.history[:])
-    joined.write_bytes(data)
+    joined.write_bytesview(self.history[:])
+    joined.write_bytesview(data)
     joined.to_bytes()[:]
   }
   if n >= 4096 && total > 0 && !compressible(all, hlen, total) {
@@ -126,7 +126,7 @@ pub fn Deflater::compress(
       out.write_byte(((chunk >> 8) & 0xFF).to_byte())
       out.write_byte((nlen & 0xFF).to_byte())
       out.write_byte(((nlen >> 8) & 0xFF).to_byte())
-      out.write_bytes(all[at:at + chunk])
+      out.write_bytesview(all[at:at + chunk])
       at += chunk
     }
     if finish {

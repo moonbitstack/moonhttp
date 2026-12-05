@@ -101,10 +101,10 @@ pub fn Inflater::decompress(
 ) -> Bytes raise Refused {
   let cap = room.unwrap_or(-1)
   let src = Buffer()
-  src.write_bytes(self.pending)
-  src.write_bytes(payload)
+  src.write_bytesview(self.pending)
+  src.write_bytesview(payload)
   if !more {
-    src.write_bytes(Bytes::from_array([b'\x00', b'\x00', b'\xff', b'\xff']))
+    src.write_bytesview(Bytes::from_array([b'\x00', b'\x00', b'\xff', b'\xff']))
   }
   let br = BitReader::{
     src: src.to_bytes(),

@@ -20,7 +20,7 @@ fn stored_noise(n : Int32) -> Bytes {
 fn stored_text(n : Int32) -> Bytes {
   let buf = Buffer()
   while buf.length() < n {
-    buf.write_bytes(b"the quick brown fox. "[:])
+    buf.write_bytesview(b"the quick brown fox. "[:])
   }
   buf.to_bytes()[:n].to_owned()
 }

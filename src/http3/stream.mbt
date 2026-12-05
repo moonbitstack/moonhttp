@@ -33,8 +33,8 @@ pub fn Stream::encode(stream : Stream) -> Bytes {
     ControlKind => @quic.encode(0x00)
     PushKind(push_id) => {
       let buf = Buffer()
-      buf.write_bytes(@quic.encode(0x01))
-      buf.write_bytes(@quic.encode(push_id))
+      buf.write_bytesview(@quic.encode(0x01))
+      buf.write_bytesview(@quic.encode(push_id))
       buf.to_bytes()
     }
     EncoderKind => @quic.encode(0x02)
@@ -92,8 +92,8 @@ pub fn Stream::label(self : Stream) -> String {
 /// with `settings`, which a control stream must send first.
 pub fn control(settings : Array[(UInt64, UInt64)]) -> Bytes {
   let buf = Buffer()
-  buf.write_bytes(Stream::encode(ControlKind))
-  buf.write_bytes(Frame::encode(Settings(settings)))
+  buf.write_bytesview(Stream::encode(ControlKind))
+  buf.write_bytesview(Frame::encode(Settings(settings)))
   buf.to_bytes()
 }
 

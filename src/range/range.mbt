@@ -500,18 +500,18 @@ pub fn parts(
 ) -> Bytes {
   let out = Buffer()
   for one in parts {
-    out.write_bytes(b"\r\n--")
-    out.write_bytes(ascii(boundary))
-    out.write_bytes(b"\r\nContent-Type: ")
-    out.write_bytes(ascii(kind))
-    out.write_bytes(b"\r\nContent-Range: ")
-    out.write_bytes(ascii(Content::new(one.0, complete?, unit~).encode()))
-    out.write_bytes(b"\r\n\r\n")
-    out.write_bytes(one.1)
+    out.write_bytesview(b"\r\n--")
+    out.write_bytesview(ascii(boundary))
+    out.write_bytesview(b"\r\nContent-Type: ")
+    out.write_bytesview(ascii(kind))
+    out.write_bytesview(b"\r\nContent-Range: ")
+    out.write_bytesview(ascii(Content::new(one.0, complete?, unit~).encode()))
+    out.write_bytesview(b"\r\n\r\n")
+    out.write_bytesview(one.1)
   }
-  out.write_bytes(b"\r\n--")
-  out.write_bytes(ascii(boundary))
-  out.write_bytes(b"--\r\n")
+  out.write_bytesview(b"\r\n--")
+  out.write_bytesview(ascii(boundary))
+  out.write_bytesview(b"--\r\n")
   out.to_bytes()
 }
 

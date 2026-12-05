@@ -79,7 +79,7 @@ async fn serve(conn : @socket.Tcp) -> Unit {
   // belongs to the first frame, and the head itself belongs to `http1`.
   let rest = inbox.to_bytes()[at:].to_owned()
   inbox.reset()
-  inbox.write_bytes(rest[:])
+  inbox.write_bytesview(rest[:])
   let protocol = @upgrade.subprotocol(offered[:], ["echo"])
   let response = match protocol {
     Some(name) => @upgrade.response(key, protocol=name, extra~)
@@ -144,14 +144,16 @@ async fn echo(
           }
           let out = Buffer()
           match step.reply {
-            Some(reply) => out.write_bytes(reply.encode())
+            Some(reply) => out.write_bytesview(reply.encode())
             None => ()
           }
           match step.message {
             Some(@ws.Message::Text(text)) =>
-              out.write_bytes(framed(@ws.Opcode::Text, @utf8.encode(text)[:]))
+              out.write_bytesview(
+                framed(@ws.Opcode::Text, @utf8.encode(text)[:]),
+              )
             Some(@ws.Message::Binary(data)) =>
-              out.write_bytes(framed(@ws.Opcode::Binary, data[:]))
+              out.write_bytesview(framed(@ws.Opcode::Binary, data[:]))
             Some(@ws.Message::Close(..)) => running = false
             None => ()
           }
@@ -205,7 +207,7 @@ async fn read_head(conn : @socket.Tcp, inbox : Buffer) -> Int32? {
     }
     match conn.read_some(max_len=8192) {
       None => return None
-      Some(more) => inbox.write_bytes(more[:])
+      Some(more) => inbox.write_bytesview(more[:])
     }
   }
   None

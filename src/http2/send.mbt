@@ -324,10 +324,10 @@ fn Conn::finish(self : Conn, s : Stream) -> Unit {
 fn Conn::block_of(self : Conn, fields : Array[@header.Header]) -> Bytes {
   let buf = Buffer()
   if self.resize is Some(n) {
-    buf.write_bytes(@hpack.size_update(n))
+    buf.write_bytesview(@hpack.size_update(n))
     self.resize = None
   }
-  buf.write_bytes(self.enc.encode(fields[:]))
+  buf.write_bytesview(self.enc.encode(fields[:]))
   buf.to_bytes()
 }
 

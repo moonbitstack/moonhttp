@@ -342,8 +342,8 @@ test "a size update past what the peer allowed is refused (§6.3)" {
 test "a size update after a field is refused (§4.2)" {
   let encoder = Encoder::new()
   let block = Buffer()
-  block.write_bytes(encoder.encode([@header.Header::of(":method", "GET")]))
-  block.write_bytes(size_update(0))
+  block.write_bytesview(encoder.encode([@header.Header::of(":method", "GET")]))
+  block.write_bytesview(size_update(0))
   assert_eq(
     refused_block(Decoder::new(), block.to_bytes()),
     Malformed("a dynamic table size update after a field"),

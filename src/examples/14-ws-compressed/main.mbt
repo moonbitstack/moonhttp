@@ -61,7 +61,7 @@ fn text(n : Int32) -> Bytes {
   let words : Array[Bytes] = [b"alpha ", b"bravo ", b"charlie ", b"delta "]
   let mut i = 0
   while buf.length() < n {
-    buf.write_bytes(words[i % 4][:])
+    buf.write_bytesview(words[i % 4][:])
     i += 1
   }
   buf.to_bytes()[:n].to_owned()

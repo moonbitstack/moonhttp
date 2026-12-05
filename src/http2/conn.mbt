@@ -210,7 +210,7 @@ pub fn Conn::new(role : Role, settings~ : Settings = settings) -> Conn {
     dead: false,
   }
   if role is Client {
-    conn.out.write_bytes(preface)
+    conn.out.write_bytesview(preface)
   }
   conn.write(Frame::Settings(params=settings.pairs(initial, role), ack=false))
   conn
@@ -308,7 +308,7 @@ pub fn Conn::window(self : Conn, stream : Int32) -> Int32 {
 
 ///|
 fn Conn::write(self : Conn, frame : Frame) -> Unit {
-  self.out.write_bytes(frame.encode())
+  self.out.write_bytesview(frame.encode())
 }
 
 ///|

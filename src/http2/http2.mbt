@@ -385,7 +385,7 @@ fn emit(
   buf.write_byte(ftype.to_byte())
   buf.write_byte(flags.to_byte())
   be_write_stream_id(buf, stream_id, false)
-  buf.write_bytes(payload)
+  buf.write_bytesview(payload)
   buf.to_bytes()
 }
 
@@ -412,7 +412,7 @@ pub fn Frame::encode(self : Frame) -> Bytes {
         flags = flags | flag_padded
         body.write_byte(padding.to_byte())
       }
-      body.write_bytes(data)
+      body.write_bytesview(data)
       write_padding(body, padding)
       emit(frame_data, flags, stream_id, body.to_bytes())
     }
@@ -443,7 +443,7 @@ pub fn Frame::encode(self : Frame) -> Bytes {
         }
         None => ()
       }
-      body.write_bytes(fragment)
+      body.write_bytesview(fragment)
       write_padding(body, padding)
       emit(frame_headers, flags, stream_id, body.to_bytes())
     }
@@ -478,7 +478,7 @@ pub fn Frame::encode(self : Frame) -> Bytes {
         body.write_byte(padding.to_byte())
       }
       be_write_stream_id(body, promised_id, false)
-      body.write_bytes(fragment)
+      body.write_bytesview(fragment)
       write_padding(body, padding)
       emit(frame_push_promise, flags, stream_id, body.to_bytes())
     }
@@ -488,7 +488,7 @@ pub fn Frame::encode(self : Frame) -> Bytes {
       let body = Buffer()
       be_write_stream_id(body, last_stream_id, false)
       be_write_u32(body, error_code)
-      body.write_bytes(debug)
+      body.write_bytesview(debug)
       emit(frame_goaway, 0, 0, body.to_bytes())
     }
     WindowUpdate(stream_id~, increment~) => {

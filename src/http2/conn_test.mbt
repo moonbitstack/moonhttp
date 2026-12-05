@@ -167,9 +167,9 @@ fn server() -> @http2.Conn raise @http2.Refused {
   let s = @http2.Conn::new(Server)
   let _ = s.take()
   let opening = Buffer()
-  opening.write_bytes(@http2.preface)
-  opening.write_bytes(@http2.Frame::Settings(params=[], ack=false).encode())
-  opening.write_bytes(@http2.Frame::Settings(params=[], ack=true).encode())
+  opening.write_bytesview(@http2.preface)
+  opening.write_bytesview(@http2.Frame::Settings(params=[], ack=false).encode())
+  opening.write_bytesview(@http2.Frame::Settings(params=[], ack=true).encode())
   s.receive(opening.to_bytes())
   let _ = drain(s)
   let _ = s.take()
@@ -555,8 +555,8 @@ test "connection errors raise, with the GOAWAY queued" {
   )
   let first = @http2.Conn::new(Server)
   let opening = Buffer()
-  opening.write_bytes(@http2.preface)
-  opening.write_bytes(
+  opening.write_bytesview(@http2.preface)
+  opening.write_bytesview(
     @http2.Frame::Ping(payload=b"12345678", ack=false).encode(),
   )
   first.receive(opening.to_bytes())

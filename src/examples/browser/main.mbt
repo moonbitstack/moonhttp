@@ -6,6 +6,7 @@
 /// `dated` seconds before it arrived and sent `Age: carried` with
 /// `max-age=life`, the trip took `delay` seconds, and it has sat in the cache
 /// for `resident` seconds since.
+#export_name("age")
 pub fn age(
   dated : Int32,
   carried : Int32,

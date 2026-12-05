@@ -14,9 +14,9 @@
 /// QPACK-encoded `headers` (static table only), then a DATA frame when `body` is non-empty.
 pub fn message(headers : Array[@header.Header], body : Bytes) -> Bytes {
   let buf = Buffer()
-  buf.write_bytes(Frame::encode(Headers(@qpack.encode(headers))))
+  buf.write_bytesview(Frame::encode(Headers(@qpack.encode(headers))))
   if body.length() > 0 {
-    buf.write_bytes(Frame::encode(Data(body)))
+    buf.write_bytesview(Frame::encode(Data(body)))
   }
   buf.to_bytes()
 }
@@ -39,7 +39,7 @@ pub fn read_message(
           None => headers = Some(section(field_section))
           Some(_) => () // trailers
         }
-      Data(chunk) => body.write_bytes(chunk)
+      Data(chunk) => body.write_bytesview(chunk)
       _ => () // reserved, greased, or control frames on a request stream
     }
   }

@@ -6,5 +6,7 @@ import {
 }
 
 options(
-  link: { "js": { "exports": [ "age" ], "format": "esm" } },
+  link: { "js": { "format": "esm" } },
 )
+
+pkgtype(kind: "foreign_library")

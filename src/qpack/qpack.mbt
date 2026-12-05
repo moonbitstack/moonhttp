@@ -262,11 +262,13 @@ pub fn prefix(
     req_insert_count % (2 * max_entries) + 1
   }
   let buf = Buffer()
-  buf.write_bytes(@prefix.encode(enc_ric, prefix=8, flags=0))
+  buf.write_bytesview(@prefix.encode(enc_ric, prefix=8, flags=0))
   if base >= req_insert_count {
-    buf.write_bytes(@prefix.encode(base - req_insert_count, prefix=7, flags=0))
+    buf.write_bytesview(
+      @prefix.encode(base - req_insert_count, prefix=7, flags=0),
+    )
   } else {
-    buf.write_bytes(
+    buf.write_bytesview(
       @prefix.encode(req_insert_count - base - 1, prefix=7, flags=0x80),
     )
   }
@@ -484,10 +486,10 @@ pub fn string(
   let payload = if huffman { @huffman.encode(data) } else { data }
   let h_bit = if huffman { 1 << prefix } else { 0 }
   let buf = Buffer()
-  buf.write_bytes(
+  buf.write_bytesview(
     @prefix.encode(payload.length(), prefix~, flags=pattern | h_bit),
   )
-  buf.write_bytes(payload)
+  buf.write_bytesview(payload)
   buf.to_bytes()
 }
 
@@ -539,20 +541,20 @@ pub fn encode(headers : Array[@header.Header], huffman~ : Bool = true) -> Bytes 
     match find(name, value) {
       // Indexed Field Line (§4.5.2), static table: `1 T=1 | Index(6-bit prefix)`.
       Some(index) =>
-        buf.write_bytes(@prefix.encode(index, prefix=6, flags=0xc0))
+        buf.write_bytesview(@prefix.encode(index, prefix=6, flags=0xc0))
       None =>
         match find_name(name) {
           // Literal Field Line With Name Reference (§4.5.4), static: `0 1 N=0 T=1 |
           // Name Index(4-bit prefix)`, then the value string (7-bit prefix).
           Some(index) => {
-            buf.write_bytes(@prefix.encode(index, prefix=4, flags=0x50))
-            buf.write_bytes(string(value, 7, 0, huffman))
+            buf.write_bytesview(@prefix.encode(index, prefix=4, flags=0x50))
+            buf.write_bytesview(string(value, 7, 0, huffman))
           }
           // Literal Field Line With Literal Name (§4.5.6): `0 0 1 N=0 H | Name
           // Length(3-bit prefix)`, the name, then the value string.
           None => {
-            buf.write_bytes(string(name, 3, 0x20, huffman))
-            buf.write_bytes(string(value, 7, 0, huffman))
+            buf.write_bytesview(string(name, 3, 0x20, huffman))
+            buf.write_bytesview(string(value, 7, 0, huffman))
           }
         }
     }
@@ -797,7 +799,7 @@ pub fn encode_with(
               Insert(is_static=true, index=name_index, value=value_bytes)
             None => InsertLiteral(name=name_bytes, value=value_bytes)
           }
-          instr.write_bytes(Change::encode(inst, huffman~))
+          instr.write_bytesview(Change::encode(inst, huffman~))
           // apply cannot raise here: the name index (if any) is a valid static entry and
           // the value fits the capacity.
           let _ = table.apply(inst) catch { _ => false }
@@ -810,18 +812,18 @@ pub fn encode_with(
   }
   let base = table.insert_count
   let section = Buffer()
-  section.write_bytes(prefix(base, base, max_entries))
+  section.write_bytesview(prefix(base, base, max_entries))
   for r in refs {
     match r {
       RefStatic(index) =>
-        section.write_bytes(@prefix.encode(index, prefix=6, flags=0xc0))
+        section.write_bytesview(@prefix.encode(index, prefix=6, flags=0xc0))
       RefDynamic(abs) =>
-        section.write_bytes(
+        section.write_bytesview(
           @prefix.encode(base - 1 - abs, prefix=6, flags=0x80),
         )
       RefLiteral(name, value) => {
-        section.write_bytes(string(name, 3, 0x20, huffman))
-        section.write_bytes(string(value, 7, 0, huffman))
+        section.write_bytesview(string(name, 3, 0x20, huffman))
+        section.write_bytesview(string(value, 7, 0, huffman))
       }
     }
   }
@@ -873,20 +875,20 @@ pub fn Change::encode(inst : Change, huffman~ : Bool = true) -> Bytes {
     SetCapacity(capacity) => @prefix.encode(capacity, prefix=5, flags=0x20)
     Insert(is_static~, index~, value~) => {
       let buf = Buffer()
-      buf.write_bytes(
+      buf.write_bytesview(
         @prefix.encode(
           index,
           prefix=6,
           flags=0x80 | (if is_static { 0x40 } else { 0 }),
         ),
       )
-      buf.write_bytes(string(value, 7, 0, huffman))
+      buf.write_bytesview(string(value, 7, 0, huffman))
       buf.to_bytes()
     }
     InsertLiteral(name~, value~) => {
       let buf = Buffer()
-      buf.write_bytes(string(name, 5, 0x40, huffman))
-      buf.write_bytes(string(value, 7, 0, huffman))
+      buf.write_bytesview(string(name, 5, 0x40, huffman))
+      buf.write_bytesview(string(value, 7, 0, huffman))
       buf.to_bytes()
     }
     Duplicate(index~) => @prefix.encode(index, prefix=5, flags=0x00)

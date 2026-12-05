@@ -207,7 +207,7 @@ test "dynamic table: encode -> decode -> apply reproduces the table" {
   // Serialize the whole encoder-stream and parse it back instruction by instruction.
   let wire = Buffer()
   for inst in insts {
-    wire.write_bytes(Change::encode(inst, huffman=false))
+    wire.write_bytesview(Change::encode(inst, huffman=false))
   }
   let bytes = wire.to_bytes()
   let decoded : Array[Change] = []
@@ -328,9 +328,9 @@ fn dyn_table_two() -> Table {
 /// Assemble a field section from a prefix and a run of field-line byte fragments.
 fn field_section(prefix : Bytes, lines : Array[Bytes]) -> Bytes {
   let buf = Buffer()
-  buf.write_bytes(prefix)
+  buf.write_bytesview(prefix)
   for line in lines {
-    buf.write_bytes(line)
+    buf.write_bytesview(line)
   }
   buf.to_bytes()
 }

@@ -280,10 +280,10 @@ fn trailer(data : BytesView) -> (Array[@header.Header], Int32) raise Refused {
 ///|
 fn fields(buf : Buffer, all : Array[@header.Header]) -> Unit {
   for f in all {
-    buf.write_bytes(f.name)
+    buf.write_bytesview(f.name)
     buf.write_byte(b':')
     buf.write_byte(b' ')
-    buf.write_bytes(f.value)
+    buf.write_bytesview(f.value)
     crlf(buf)
   }
 }

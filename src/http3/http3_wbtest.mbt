@@ -308,11 +308,11 @@ test "http3 message: a response round-trips with status and body" {
 test "http3 message: a body split across multiple DATA frames reassembles" {
   // Hand-build a stream: HEADERS, then two DATA frames.
   let buf = Buffer()
-  buf.write_bytes(
+  buf.write_bytesview(
     (Headers(@qpack.encode([@header.Header::of(":status", "200")])) : Frame).encode(),
   )
-  buf.write_bytes((Data(b"hello ") : Frame).encode())
-  buf.write_bytes((Data(b"world") : Frame).encode())
+  buf.write_bytesview((Data(b"hello ") : Frame).encode())
+  buf.write_bytesview((Data(b"world") : Frame).encode())
   let (headers, body) = read_message(buf.to_bytes())
   assert_eq(headers, [@header.Header::of(":status", "200")])
   assert_eq(body, b"hello world")
@@ -479,7 +479,7 @@ test "http3 request strict: a well-formed request parses, a control frame on it 
 /// Two byte strings joined.
 fn join(a : Bytes, b : Bytes) -> Bytes {
   let buf = Buffer()
-  buf.write_bytes(a)
-  buf.write_bytes(b)
+  buf.write_bytesview(a)
+  buf.write_bytesview(b)
   buf.to_bytes()
 }

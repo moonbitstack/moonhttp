@@ -135,13 +135,13 @@ pub fn string(octets : BytesView, huffman~ : Bool = true) -> Bytes {
   if huffman && @huffman.size(octets) <= octets.length() {
     let coded = @huffman.encode(octets)
     let buf = Buffer()
-    buf.write_bytes(@prefix.encode(coded.length(), prefix=7, flags=0x80))
-    buf.write_bytes(coded)
+    buf.write_bytesview(@prefix.encode(coded.length(), prefix=7, flags=0x80))
+    buf.write_bytesview(coded)
     buf.to_bytes()
   } else {
     let buf = Buffer()
-    buf.write_bytes(@prefix.encode(plain.length(), prefix=7))
-    buf.write_bytes(plain)
+    buf.write_bytesview(@prefix.encode(plain.length(), prefix=7))
+    buf.write_bytesview(plain)
     buf.to_bytes()
   }
 }
@@ -324,7 +324,7 @@ pub fn size_update(limit : Int32) -> Bytes {
   let e = @prefix.encode(limit, prefix=5)
   let buf = Buffer()
   buf.write_byte((e[0].to_int() | 0x20).to_byte())
-  buf.write_bytes(e[1:].to_owned())
+  buf.write_bytesview(e[1:].to_owned())
   buf.to_bytes()
 }
 
@@ -514,15 +514,15 @@ pub fn Encoder::encode(
   for h in headers {
     let (idx, exact) = self.find(h.name, h.value)
     if exact {
-      buf.write_bytes(@prefix.encode(idx, prefix=7, flags=0x80))
+      buf.write_bytesview(@prefix.encode(idx, prefix=7, flags=0x80))
     } else {
       if idx != 0 {
-        buf.write_bytes(@prefix.encode(idx, prefix=6, flags=0x40))
+        buf.write_bytesview(@prefix.encode(idx, prefix=6, flags=0x40))
       } else {
         buf.write_byte(b'\x40')
-        buf.write_bytes(self.literal(h.name))
+        buf.write_bytesview(self.literal(h.name))
       }
-      buf.write_bytes(self.literal(h.value))
+      buf.write_bytesview(self.literal(h.value))
       self.table.add(h.name, h.value)
     }
   }

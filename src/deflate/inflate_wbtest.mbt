@@ -9,7 +9,7 @@ test "a fragment carries over a symbol or a header, never a block" {
   let plain = Buffer()
   let mut i = 0
   while plain.length() < 200000 {
-    plain.write_bytes(words[(i * 5 + i / 3) % 7][:])
+    plain.write_bytesview(words[(i * 5 + i / 3) % 7][:])
     i += 1
   }
   let wire = @zip.deflate(plain.to_bytes()[:], level=6)
@@ -19,7 +19,7 @@ test "a fragment carries over a symbol or a header, never a block" {
   // A whole stream ends at its final block, so its last octet ends the message.
   for at in 0..<wire.length() {
     let more = at + 1 < wire.length()
-    out.write_bytes(inflater.decompress(wire[at:at + 1], more~))
+    out.write_bytesview(inflater.decompress(wire[at:at + 1], more~))
     if inflater.pending.length() > most {
       most = inflater.pending.length()
     }

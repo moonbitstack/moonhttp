@@ -58,7 +58,7 @@ fn Conn::handle(
       stream_id == b.stream else {
       raise self.fail(error_protocol_error, "a frame inside a field block")
     }
-    b.buf.write_bytes(fragment)
+    b.buf.write_bytesview(fragment)
     self.bound(b.buf)
     if end_headers {
       self.block = None
@@ -160,7 +160,7 @@ fn Conn::open(
   fragment : Bytes,
   end_headers : Bool,
 ) -> Unit raise Refused {
-  b.buf.write_bytes(fragment)
+  b.buf.write_bytesview(fragment)
   self.bound(b.buf)
   if end_headers {
     self.complete(b)

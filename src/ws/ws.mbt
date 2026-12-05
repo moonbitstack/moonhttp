@@ -169,14 +169,14 @@ fn encoded(frame : Frame, mask~ : Bytes, rsv1~ : Bool = false) -> Bytes {
     @fixed.write_u64(buf, n.to_int64().reinterpret_as_uint64())
   }
   if masked {
-    buf.write_bytes(mask)
+    buf.write_bytesview(mask)
     for i = 0; i < n; i = i + 1 {
       buf.write_byte(
         (frame.payload[i].to_int() ^ mask[i % 4].to_int()).to_byte(),
       )
     }
   } else {
-    buf.write_bytes(frame.payload)
+    buf.write_bytesview(frame.payload)
   }
   buf.to_bytes()
 }
@@ -410,7 +410,7 @@ pub(all) enum Message {
 pub fn close(status : Int32, reason~ : String = "") -> Bytes {
   let buf = Buffer()
   @fixed.write_u16(buf, status)
-  buf.write_bytes(@utf8.encode(reason))
+  buf.write_bytesview(@utf8.encode(reason))
   buf.to_bytes()
 }
 
@@ -558,7 +558,7 @@ fn Reader::add(self : Reader, part : Bytes) -> Unit raise Refused {
   if total > self.limit {
     raise Exceeded(limit=self.limit, got=total.to_int64())
   }
-  self.payload.write_bytes(part)
+  self.payload.write_bytesview(part)
 }
 
 ///|

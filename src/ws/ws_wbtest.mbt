@@ -330,8 +330,8 @@ test "only the statuses §7.4.1 allows may arrive on the wire" {
 test "a close reason that is not UTF-8 is refused" {
   let reader = Reader::new()
   let payload = Buffer()
-  payload.write_bytes(@base16.decode_lossy("03e8"))
-  payload.write_bytes(@base16.decode_lossy("ff"))
+  payload.write_bytesview(@base16.decode_lossy("03e8"))
+  payload.write_bytesview(@base16.decode_lossy("ff"))
   let mut refused = false
   try {
     let _ = reader.feed({

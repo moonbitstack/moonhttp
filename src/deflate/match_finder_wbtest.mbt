@@ -31,12 +31,12 @@ test "a short match waits for the longer one that starts on the next octet" {
   // twenty octets after it, which is the match worth taking.
   let tail = b"0123456789ABCDEFGHIJ"
   let out = Buffer::Buffer(capacity=52)
-  out.write_bytes(b"XYZW")
-  out.write_bytes(b"j")
-  out.write_bytes(b"YZW")
-  out.write_bytes(tail[:])
-  out.write_bytes(b"XYZW")
-  out.write_bytes(tail[:])
+  out.write_bytesview(b"XYZW")
+  out.write_bytesview(b"j")
+  out.write_bytesview(b"YZW")
+  out.write_bytesview(tail[:])
+  out.write_bytesview(b"XYZW")
+  out.write_bytesview(tail[:])
   let payload = out.to_bytes()
   let parsed = parse(payload[:], 0, payload.length(), 32768)
   assert_eq(parsed.tokens.length(), 30)

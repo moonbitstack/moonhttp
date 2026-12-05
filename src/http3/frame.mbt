@@ -77,9 +77,9 @@ pub fn Frame::encode(frame : Frame) -> Bytes {
     ReservedHttp2(t) => (t, b"")
   }
   let buf = Buffer()
-  buf.write_bytes(@quic.encode(frame_type))
-  buf.write_bytes(@quic.encode(payload.length().to_uint64()))
-  buf.write_bytes(payload)
+  buf.write_bytesview(@quic.encode(frame_type))
+  buf.write_bytesview(@quic.encode(payload.length().to_uint64()))
+  buf.write_bytesview(payload)
   buf.to_bytes()
 }
 
@@ -87,8 +87,8 @@ pub fn Frame::encode(frame : Frame) -> Bytes {
 /// A varint-prefixed id followed by an opaque block (a PUSH_PROMISE payload).
 fn prefixed(id : UInt64, block : Bytes) -> Bytes {
   let buf = Buffer()
-  buf.write_bytes(@quic.encode(id))
-  buf.write_bytes(block)
+  buf.write_bytesview(@quic.encode(id))
+  buf.write_bytesview(block)
   buf.to_bytes()
 }
 
@@ -98,8 +98,8 @@ fn prefixed(id : UInt64, block : Bytes) -> Bytes {
 pub fn settings(pairs : Array[(UInt64, UInt64)]) -> Bytes {
   let buf = Buffer()
   for pair in pairs {
-    buf.write_bytes(@quic.encode(pair.0))
-    buf.write_bytes(@quic.encode(pair.1))
+    buf.write_bytesview(@quic.encode(pair.0))
+    buf.write_bytesview(@quic.encode(pair.1))
   }
   buf.to_bytes()
 }
@@ -282,7 +282,7 @@ pub extend On with Eq::{not_equal, equal}
 /// have just arrived.
 fn joined(a : Bytes, b : Bytes) -> Bytes {
   let out = Buffer()
-  out.write_bytes(a)
-  out.write_bytes(b)
+  out.write_bytesview(a)
+  out.write_bytesview(b)
   out.to_bytes()
 }

@@ -17,7 +17,7 @@ fn text(n : Int32) -> Bytes {
   let buf = Buffer()
   let mut i = 0
   while buf.length() < n {
-    buf.write_bytes(words[i % 6][:])
+    buf.write_bytesview(words[i % 6][:])
     i += 1
   }
   buf.to_bytes()[:n].to_owned()
@@ -179,7 +179,7 @@ fn prose(n : Int32) -> Bytes {
   let para = b"WE THE PEOPLE of the United States, in Order to form a more perfect Union, establish Justice, insure domestic Tranquility, provide for the common defence, promote the general Welfare, and secure the Blessings of Liberty to ourselves and our Posterity, do ordain and establish this Constitution for the United States of America. Article I. Section 1. All legislative Powers herein granted shall be vested in a Congress of the United States, which shall consist of a Senate and House of Representatives. Section 2. The House of Representatives shall be composed of Members chosen every second Year by the People of the several States, and the Electors in each State shall have the Qualifications requisite for Electors of the most numerous Branch of the State Legislature. No Person shall be a Representative who shall not have attained to the Age of twenty five Years, and been seven Years a Citizen of the United States, and who shall not, when elected, be an Inhabitant of that State in which he shall be chosen."
   let buf = Buffer()
   while buf.length() < n {
-    buf.write_bytes(para[:])
+    buf.write_bytesview(para[:])
   }
   buf.to_bytes()[:n].to_owned()
 }
@@ -190,7 +190,7 @@ fn prose(n : Int32) -> Bytes {
 fn periodic(n : Int32) -> Bytes {
   let buf = Buffer()
   while buf.length() < n {
-    buf.write_bytes(b"Hello World! ")
+    buf.write_bytesview(b"Hello World! ")
   }
   buf.to_bytes()[:n].to_owned()
 }
@@ -379,12 +379,12 @@ test "every stream zlib wrote reads the same fed an octet at a time" {
         let piece = inflater.decompress(segment[at:at + 1], more=true) catch {
           e => fail("\{name}: octet \{at} of segment \{i}: " + e.to_string())
         }
-        got.write_bytes(piece)
+        got.write_bytesview(piece)
       }
       let rest = inflater.decompress(b""[:]) catch {
         e => fail("\{name}: the end of segment \{i}: " + e.to_string())
       }
-      got.write_bytes(rest)
+      got.write_bytesview(rest)
       if got.to_bytes() != messages[i] {
         fail("\{name}: segment \{i} read an octet at a time differs")
       }
@@ -413,12 +413,12 @@ test "a message split into two hundred and fifty-six-octet pieces reads the same
     let part = inflater.decompress(piece, more=true) catch {
       e => fail("the piece at \{at} was refused: " + e.to_string())
     }
-    got.write_bytes(part)
+    got.write_bytesview(part)
     at += 256
   }
   let rest = inflater.decompress(b""[:]) catch {
     e => fail("the end of the message was refused: " + e.to_string())
   }
-  got.write_bytes(rest)
+  got.write_bytesview(rest)
   assert_eq(got.to_bytes(), payload)
 }

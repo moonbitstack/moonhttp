@@ -5,7 +5,6 @@
 // every frame are this library's, and the two ends of a TCP connection are
 // `moonbitlang/async`'s. Native only, because that is where the sockets are.
 import {
-  "moonbitlang/async",
   "moonbitlang/async/socket",
   "moonbitstack/moonhttp/ws",
   "moonbitstack/moonhttp/pmd",

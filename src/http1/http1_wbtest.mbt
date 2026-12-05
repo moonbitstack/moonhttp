@@ -264,9 +264,9 @@ test "a response by name works its own framing out" {
 ///|
 test "a chunked body is written and read back" {
   let buf = Buffer()
-  buf.write_bytes(chunk(b"hello"[:]))
-  buf.write_bytes(chunk(b" world"[:]))
-  buf.write_bytes(last_chunk())
+  buf.write_bytesview(chunk(b"hello"[:]))
+  buf.write_bytesview(chunk(b" world"[:]))
+  buf.write_bytesview(last_chunk())
   let wire = buf.to_bytes()
   // The size is hexadecimal, which is the one thing a hand-rolled writer gets wrong.
   assert_eq(chunk(b"hello"[:]), b"5\r\nhello\r\n")
@@ -280,7 +280,7 @@ test "a chunked body is written and read back" {
   for ;; {
     match chunked(wire[at:]) {
       Piece(part, used) => {
-        body.write_bytes(part)
+        body.write_bytesview(part)
         at = at + used
       }
       Done(trailers, used) => {
@@ -297,8 +297,8 @@ test "a chunked body is written and read back" {
 ///|
 test "a chunked body carries trailer fields, and an extension is ignored" {
   let buf = Buffer()
-  buf.write_bytes(raw("5;half=true\r\nhello\r\n"))
-  buf.write_bytes(last_chunk(trailers=[@header.Header::of("x-sum", "42")]))
+  buf.write_bytesview(raw("5;half=true\r\nhello\r\n"))
+  buf.write_bytesview(last_chunk(trailers=[@header.Header::of("x-sum", "42")]))
   let wire = buf.to_bytes()
   match chunked(wire[:]) {
     Piece(part, used) => {
