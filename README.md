@@ -459,6 +459,8 @@ a 308 that keep both method and body), on the credentials that stop at the origi
 they were meant for, on relative `Location` resolution, on loops written two ways,
 and on the `Alt-Svc` examples §3 of RFC 7838 prints.
 
+`moonhttp/sse` provides an incremental Server-Sent Events `Parser` (`Parser::new`, `push`, `push_bytes`, `finish`, `last_id`, `retry`) handling split CRLF, multi-chunk UTF-8, BOM, and reconnection state.
+
 ## What lives elsewhere
 
 URI references and data URLs are [moonurl](https://github.com/moonbitstack/moonurl);
