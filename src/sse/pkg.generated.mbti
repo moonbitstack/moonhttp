@@ -31,6 +31,17 @@ pub fn Event::of(String) -> Self
 pub fn Event::ping(comment? : String) -> Self
 pub fn Event::to_repr(Self) -> @debug.Repr
 
+pub struct Parser {
+  // private fields
+}
+pub fn Parser::finish(Self) -> Array[Event]
+pub fn Parser::last_id(Self) -> String?
+pub fn Parser::new(raw? : Bool) -> Self
+pub fn Parser::push(Self, StringView) -> Array[Event]
+pub fn Parser::push_bytes(Self, BytesView) -> Array[Event]
+pub fn Parser::reset(Self) -> Unit
+pub fn Parser::retry(Self) -> Int32?
+
 // Type aliases
 
 // Traits

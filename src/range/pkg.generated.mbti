@@ -47,12 +47,12 @@ pub(all) struct Part {
 }
 pub fn Part::compare(Self, Self) -> Int32
 pub fn Part::equal(Self, Self) -> Bool
+pub fn Part::ge(Self, Self) -> Bool
+pub fn Part::gt(Self, Self) -> Bool
+pub fn Part::le(Self, Self) -> Bool
 pub fn Part::length(Self) -> Int64
+pub fn Part::lt(Self, Self) -> Bool
 pub fn Part::not_equal(Self, Self) -> Bool
-pub fn Part::op_ge(Self, Self) -> Bool
-pub fn Part::op_gt(Self, Self) -> Bool
-pub fn Part::op_le(Self, Self) -> Bool
-pub fn Part::op_lt(Self, Self) -> Bool
 pub fn Part::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)

@@ -59,7 +59,7 @@ pub(all) struct Part {
 pub extend Part with Eq::{equal, not_equal}
 
 ///|
-pub extend Part with Compare::{compare, op_lt, op_le, op_ge, op_gt}
+pub extend Part with Compare::{compare, lt, le, ge, gt}
 
 ///|
 pub extend Part with Debug::{to_repr}
