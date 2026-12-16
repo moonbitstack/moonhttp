@@ -1,6 +1,6 @@
 name = "moonbitstack/moonhttp"
 
-version = "0.16.3"
+version = "0.16.4"
 
 readme = "README.md"
 
@@ -58,13 +58,13 @@ keywords = [
 description = "HTTP formats for MoonBit with no I/O: HTTP/1 to HTTP/3, WebSocket, SSE and multipart."
 
 import {
-  "moonbitstack/moonvar@0.3.3",
-  "moonbitstack/moondate@0.2.2",
-  "moonbitstack/mooncrypt@0.5.3",
+  "moonbitstack/moonvar@0.3.4",
+  "moonbitstack/moondate@0.2.3",
+  "moonbitstack/mooncrypt@0.5.4",
   "moonbitstack/moonbase@0.5.3",
-  "moonbitstack/moonmime@0.3.2",
-  "moonbitstack/moonurl@0.3.2",
-  "moonbitstack/moonzip@0.4.2",
+  "moonbitstack/moonmime@0.3.3",
+  "moonbitstack/moonurl@0.3.4",
+  "moonbitstack/moonzip@0.5.2",
   "moonbitlang/async@0.22.11",
 }
 
