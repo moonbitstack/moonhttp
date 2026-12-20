@@ -482,6 +482,10 @@ RFC 7692 §7.2 needs and what a file compressor has no reason to offer.
 moon add moonbitstack/moonhttp
 ```
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job running the Autobahn WebSocket fuzzingclient against `src/examples/16-ws-echo`, plus generated deflate/cache vector checks and `scripts/check_snippets.py`.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
