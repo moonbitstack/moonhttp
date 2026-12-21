@@ -165,14 +165,35 @@ pub fn Cookie::encode(self : Cookie) -> String {
 /// revision defines, an `Expires` that is not a date, a `Max-Age` that is not a
 /// number. A server sends what it sends, and a client that refused the header
 /// would lose the cookie over an attribute it does not even use.
-pub fn Cookie::decode(raw : StringView) -> Cookie? {
+
+///|
+#derive(Eq, Debug)
+pub(all) suberror Refused {
+  Refused(String)
+}
+
+///|
+pub extend Refused with Eq::{equal, not_equal}
+
+///|
+pub extend Refused with Debug::{to_repr}
+
+///|
+/// Parse a `Set-Cookie` header value.
+///
+/// Raises `Refused` when the field carries no `name=value` pair. Individual
+/// attributes that cannot be read are ignored per RFC 6265 §5.2: an `Expires`
+/// that is not a date, a `Max-Age` that is not a number. A server sends what it
+/// sends, and a client that refused the header would lose the cookie over an
+/// attribute it does not even use.
+pub fn Cookie::decode(raw : StringView) -> Cookie raise Refused {
   let pieces = split(raw, ';')
   if pieces.length() == 0 {
-    return None
+    raise Refused("empty Set-Cookie header")
   }
   let (name, value) = match pair(pieces[0][:]) {
     Some(pair) => pair
-    None => return None
+    None => raise Refused("Set-Cookie missing name=value pair")
   }
   let mut expires : @moondate.Moment? = None
   let mut max_age : Int32? = None
@@ -208,17 +229,7 @@ pub fn Cookie::decode(raw : StringView) -> Cookie? {
       _ => ()
     }
   }
-  Some({
-    name,
-    value,
-    expires,
-    max_age,
-    domain,
-    path,
-    secure,
-    http_only,
-    same_site,
-  })
+  { name, value, expires, max_age, domain, path, secure, http_only, same_site, }
 }
 
 ///|

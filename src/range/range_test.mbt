@@ -8,30 +8,27 @@
 ///|
 /// The Range examples of RFC 9110 §14.1.2, in the order the section gives them.
 test "the field reads the way RFC 9110 §14.1.2 writes it" {
-  assert_eq(@range.decode("bytes=0-499"), Some([@range.Between(0L, 499L)]))
-  assert_eq(@range.decode("bytes=500-999"), Some([@range.Between(500L, 999L)]))
-  assert_eq(@range.decode("bytes=-500"), Some([@range.Last(500L)]))
-  assert_eq(@range.decode("bytes=9500-"), Some([@range.From(9500L)]))
-  assert_eq(
-    @range.decode("bytes=0-0,-1"),
-    Some([@range.Between(0L, 0L), @range.Last(1L)]),
-  )
-  assert_eq(
-    @range.decode("bytes= 0-999, 4500-5499, -1000"),
-    Some([
-      @range.Between(0L, 999L),
-      @range.Between(4500L, 5499L),
-      @range.Last(1000L),
-    ]),
-  )
-  assert_eq(
-    @range.decode("bytes=500-600,601-999"),
-    Some([@range.Between(500L, 600L), @range.Between(601L, 999L)]),
-  )
-  assert_eq(
-    @range.decode("bytes=500-700,601-999"),
-    Some([@range.Between(500L, 700L), @range.Between(601L, 999L)]),
-  )
+  assert_eq(@range.decode("bytes=0-499"), [@range.Between(0L, 499L)])
+  assert_eq(@range.decode("bytes=500-999"), [@range.Between(500L, 999L)])
+  assert_eq(@range.decode("bytes=-500"), [@range.Last(500L)])
+  assert_eq(@range.decode("bytes=9500-"), [@range.From(9500L)])
+  assert_eq(@range.decode("bytes=0-0,-1"), [
+    @range.Between(0L, 0L),
+    @range.Last(1L),
+  ])
+  assert_eq(@range.decode("bytes= 0-999, 4500-5499, -1000"), [
+    @range.Between(0L, 999L),
+    @range.Between(4500L, 5499L),
+    @range.Last(1000L),
+  ])
+  assert_eq(@range.decode("bytes=500-600,601-999"), [
+    @range.Between(500L, 600L),
+    @range.Between(601L, 999L),
+  ])
+  assert_eq(@range.decode("bytes=500-700,601-999"), [
+    @range.Between(500L, 700L),
+    @range.Between(601L, 999L),
+  ])
 }
 
 ///|
@@ -40,45 +37,42 @@ test "a field that is written back reads the same" {
     value in [
       "bytes=0-499", "bytes=-500", "bytes=9500-", "bytes=0-0, -1", "bytes=0-999, 4500-5499, -1000",
     ] {
-    guard @range.decode(value) is Some(specs) else {
-      fail("a valid Range did not read: " + value)
-    }
+    let specs = @range.decode(value)
     assert_eq(@range.encode(specs[:]), value)
   }
 }
 
 ///|
 /// RFC 9110 §14.2: a unit the server does not implement, and a value that does
-/// not parse, are both ignored — which here is `None` and means status 200.
-test "a field to be ignored reads as nothing" {
-  // Not the bytes unit.
-  assert_eq(@range.decode("items=0-499"), None)
-  assert_eq(@range.decode("BYTES=0-499"), None)
-  // No unit at all.
-  assert_eq(@range.decode("0-499"), None)
-  assert_eq(@range.decode(""), None)
-  // §14.1.1: an int-range whose last position precedes its first is invalid.
-  assert_eq(@range.decode("bytes=500-499"), None)
-  // Neither position is a number.
-  assert_eq(@range.decode("bytes=-"), None)
-  assert_eq(@range.decode("bytes=abc-def"), None)
-  assert_eq(@range.decode("bytes=0-4x9"), None)
-  // A range-set naming nothing.
-  assert_eq(@range.decode("bytes="), None)
-  assert_eq(@range.decode("bytes=,"), None)
-  // One bad spec spoils the field rather than being dropped from it.
-  assert_eq(@range.decode("bytes=0-499,900-100"), None)
+/// not parse, are refused by `decode` so callers may ignore them and serve 200.
+test "a field to be ignored raises Refused" {
+  for
+    bad in [
+      "items=0-499", "BYTES=0-499", "0-499", "", "bytes=500-499", "bytes=-", "bytes=abc-def",
+      "bytes=0-4x9", "bytes=", "bytes=,", "bytes=0-499,900-100",
+    ] {
+    let failed = try {
+      ignore(@range.decode(bad))
+      false
+    } catch {
+      _ => true
+    }
+    assert_true(failed)
+  }
 }
 
 ///|
 /// A different unit is a parameter, not a constant, so a caller that does
 /// implement one can say so.
 test "the unit is a knob" {
-  assert_eq(
-    @range.decode("items=0-4", unit="items"),
-    Some([@range.Between(0L, 4L)]),
-  )
-  assert_eq(@range.decode("bytes=0-4", unit="items"), None)
+  assert_eq(@range.decode("items=0-4", unit="items"), [@range.Between(0L, 4L)])
+  let wrong = try {
+    ignore(@range.decode("bytes=0-4", unit="items"))
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(wrong)
   assert_eq(
     @range.encode([@range.Between(0L, 4L)][:], unit="items"),
     "items=0-4",
@@ -237,17 +231,13 @@ test "too many ranges is not a range request" {
 /// §14.1.2: "recipients MUST anticipate potentially large decimal numerals and
 /// prevent parsing errors due to integer conversion overflows."
 test "a numeral too large to hold does not wrap" {
-  guard @range.decode("bytes=0-99999999999999999999999999") is Some(specs) else {
-    fail("a huge last position should still parse")
-  }
+  let specs = @range.decode("bytes=0-99999999999999999999999999")
   assert_eq(specs.length(), 1)
   assert_eq(
     @range.measure(specs[:], length=100L),
     Some([{ at: 0L, last: 99L, }]),
   )
-  guard @range.decode("bytes=99999999999999999999999999-") is Some(big) else {
-    fail("a huge first position should still parse")
-  }
+  let big = @range.decode("bytes=99999999999999999999999999-")
   assert_eq(@range.measure(big[:], length=100L), None)
 }
 
@@ -288,9 +278,7 @@ test "a Content-Range round-trips" {
     value in [
       "bytes 42-1233/1234", "bytes 42-1233/*", "bytes */1234", "bytes 0-0/1",
     ] {
-    guard @range.Content::decode(value) is Some(back) else {
-      fail("a valid Content-Range did not read: " + value)
-    }
+    let back = @range.Content::decode(value)
     assert_eq(back.encode(), value)
   }
 }
@@ -300,25 +288,26 @@ test "a Content-Range round-trips" {
 /// that has a last-pos value less than its first-pos value, or a
 /// complete-length value less than or equal to its last-pos value."
 test "an invalid Content-Range is refused rather than repaired" {
-  assert_eq(@range.Content::decode("bytes 100-50/1234"), None)
-  assert_eq(@range.Content::decode("bytes 0-1233/1233"), None)
-  assert_eq(@range.Content::decode("bytes 0-1233/100"), None)
-  // The unsatisfied form has to carry a length, or it says nothing.
-  assert_eq(@range.Content::decode("bytes */*"), None)
-  // Shapes that are not the grammar.
-  assert_eq(@range.Content::decode("bytes 0-499"), None)
-  assert_eq(@range.Content::decode("bytes0-499/1234"), None)
-  assert_eq(@range.Content::decode(""), None)
-  assert_eq(@range.Content::decode("bytes x-y/1234"), None)
+  for
+    bad in [
+      "bytes 100-50/1234", "bytes 0-1233/1233", "bytes 0-1233/100", "bytes */*",
+      "bytes 0-499", "bytes0-499/1234", "", "bytes x-y/1234",
+    ] {
+    let failed = try {
+      ignore(@range.Content::decode(bad))
+      false
+    } catch {
+      _ => true
+    }
+    assert_true(failed)
+  }
 }
 
 ///|
 /// §14.4 again: a length exactly one past the last position is the boundary
 /// case, and it is valid.
 test "a complete length one past the last position is valid" {
-  guard @range.Content::decode("bytes 0-1233/1234") is Some(ok) else {
-    fail("the boundary case should read")
-  }
+  let ok = @range.Content::decode("bytes 0-1233/1234")
   assert_eq(ok.part, Some({ at: 0L, last: 1233L, }))
   assert_eq(ok.complete, Some(1234L))
 }

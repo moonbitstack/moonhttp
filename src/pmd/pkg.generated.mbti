@@ -15,6 +15,13 @@ pub let name : String
 pub fn offers(StringView) -> Array[Extension]
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Refused(String)
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -27,7 +34,7 @@ pub(all) struct Extension {
 }
 pub fn Extension::accepts(Self, Self) -> Bool
 pub fn Extension::agree(ArrayView[Self], support? : Self) -> Self?
-pub fn Extension::decode(StringView) -> Self?
+pub fn Extension::decode(StringView) -> Self raise Refused
 pub fn Extension::encode(Self, role~ : Role) -> String
 pub fn Extension::equal(Self, Self) -> Bool
 pub fn Extension::new(server_takeover? : Bool, client_takeover? : Bool, server_window? : Int32, client_window? : Int32, client_window_named? : Bool) -> Self

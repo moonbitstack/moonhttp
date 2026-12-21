@@ -182,6 +182,11 @@ pub fn read_control(input : BytesView) -> Settings? raise Refused {
 }
 
 ///|
+/// Default HTTP/3 settings (`qpack_max_table_capacity = 0`,
+/// `max_field_section_size = 65536`, `qpack_blocked_streams = 0`).
+pub let settings : Settings = Settings::new(0UL, 65536UL, 0UL)
+
+///|
 pub extend Settings with Debug::{to_repr}
 
 ///|

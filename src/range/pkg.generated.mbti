@@ -8,7 +8,7 @@ import {
 // Values
 pub fn accept(ranges? : Bool, unit? : String) -> String
 
-pub fn decode(StringView, unit? : String) -> Array[Spec]?
+pub fn decode(StringView, unit? : String) -> Array[Spec] raise Refused
 
 pub fn encode(ArrayView[Spec], unit? : String) -> String
 
@@ -25,6 +25,13 @@ pub let unit : String
 pub fn unsatisfied(Int64, unit? : String) -> Content
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Refused(String)
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -33,7 +40,7 @@ pub(all) struct Content {
   part : Part?
   complete : Int64?
 }
-pub fn Content::decode(StringView) -> Self?
+pub fn Content::decode(StringView) -> Self raise Refused
 pub fn Content::encode(Self) -> String
 pub fn Content::equal(Self, Self) -> Bool
 pub fn Content::new(Part, complete? : Int64, unit? : String) -> Self

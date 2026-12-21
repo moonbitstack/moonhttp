@@ -14,7 +14,7 @@ fn main {
       "bytes=0-499", "bytes=-500", "bytes=9500-", "bytes=0-999, 4500-5499, -1000",
       "bytes=500-600,601-999", "bytes=20000-", "items=0-9",
     ] {
-    let answer = match @range.decode(asked) {
+    let answer = match (Some(@range.decode(asked)) catch { _ => None }) {
       // §14.2: a unit we do not implement is ignored, and the answer is 200
       // with the whole representation.
       None => "ignored -> 200, the whole thing"

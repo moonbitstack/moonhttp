@@ -58,7 +58,7 @@ test "a Set-Cookie reads back as the cookie that wrote it" {
     http_only=true,
     same_site=Some(Unrestricted),
   )
-  assert_eq(@cookie.Cookie::decode(cookie.encode()[:]), Some(cookie))
+  assert_eq(@cookie.Cookie::decode(cookie.encode()[:]), cookie)
 }
 
 ///|
@@ -66,7 +66,7 @@ test "the Set-Cookie headers servers really send" {
   // A session cookie with the two flags, as a login answers with.
   let login = @cookie.Cookie::decode(
     "sid=Y3Jvd2Q; Path=/; HttpOnly; Secure; SameSite=Lax"[:],
-  ).unwrap()
+  )
   assert_eq(login.name, "sid")
   assert_eq(login.value, "Y3Jvd2Q")
   assert_eq(login.path, Some("/"))
@@ -78,7 +78,7 @@ test "the Set-Cookie headers servers really send" {
   // in whatever case the server felt like.
   let tracker = @cookie.Cookie::decode(
     "id=a3fWa; expires=Tue, 03 Nov 2026 09:05:01 GMT; Domain=.example.com; max-age=60"[:],
-  ).unwrap()
+  )
   assert_eq(tracker.expires, Some(expiry()))
   assert_eq(tracker.domain, Some("example.com"))
   assert_eq(tracker.max_age, Some(60))
@@ -88,16 +88,30 @@ test "the Set-Cookie headers servers really send" {
 test "what §5.2 says to ignore is ignored, not refused" {
   let cookie = @cookie.Cookie::decode(
     "a=1; Expires=never; Max-Age=soon; SameSite=sideways; Version=1; Priority=High"[:],
-  ).unwrap()
+  )
   assert_eq(cookie.name, "a")
   assert_eq(cookie.value, "1")
   // Each unreadable attribute is left out; the cookie itself survives.
   assert_eq(cookie.expires, None)
   assert_eq(cookie.max_age, None)
   assert_eq(cookie.same_site, None)
-  // A field with no cookie in it at all is the one case that answers None.
-  assert_eq(@cookie.Cookie::decode(""[:]), None)
-  assert_eq(@cookie.Cookie::decode("Secure; HttpOnly"[:]), None)
+  // A field with no cookie in it at all raises Refused.
+  assert_true(
+    try {
+      ignore(@cookie.Cookie::decode(""[:]))
+      false
+    } catch {
+      _ => true
+    },
+  )
+  assert_true(
+    try {
+      ignore(@cookie.Cookie::decode("Secure; HttpOnly"[:]))
+      false
+    } catch {
+      _ => true
+    },
+  )
 }
 
 ///|

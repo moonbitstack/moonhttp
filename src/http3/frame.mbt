@@ -69,7 +69,7 @@ pub fn Frame::encode(frame : Frame) -> Bytes {
     Data(body) => (data, body)
     Headers(block) => (headers, block)
     CancelPush(id) => (cancel_push, @quic.encode(id))
-    Settings(pairs) => (settings_type, settings(pairs))
+    Settings(pairs) => (settings_type, write_settings(pairs))
     PushPromise(id, block) => (push_promise, prefixed(id, block))
     GoAway(id) => (goaway, @quic.encode(id))
     MaxPushId(id) => (max_push_id, @quic.encode(id))
@@ -95,7 +95,7 @@ fn prefixed(id : UInt64, block : Bytes) -> Bytes {
 ///|
 /// Encode a SETTINGS payload: each pair as its identifier varint then its value varint
 /// (RFC 9114 §7.2.4).
-pub fn settings(pairs : Array[(UInt64, UInt64)]) -> Bytes {
+pub fn write_settings(pairs : Array[(UInt64, UInt64)]) -> Bytes {
   let buf = Buffer()
   for pair in pairs {
     buf.write_bytesview(@quic.encode(pair.0))

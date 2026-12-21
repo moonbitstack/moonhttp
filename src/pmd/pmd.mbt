@@ -155,13 +155,27 @@ pub fn Extension::encode(self : Extension, role~ : Role) -> String {
 /// grammar forbids — a window outside 8 to 15, a number with a leading zero, a
 /// `*_no_context_takeover` carrying a value — so those are `None` and not a
 /// default.
-pub fn Extension::decode(value : StringView) -> Extension? {
+
+///|
+#derive(Eq, Debug)
+pub(all) suberror Refused {
+  Refused(String)
+}
+
+///|
+pub extend Refused with Eq::{equal, not_equal}
+
+///|
+pub extend Refused with Debug::{to_repr}
+
+///|
+pub fn Extension::decode(value : StringView) -> Extension raise Refused {
   let pieces = pieces(value.to_owned(), ';')
   if pieces.length() == 0 {
-    return None
+    raise Refused("empty permessage-deflate offer")
   }
   if lower(trim(pieces[0])) != name {
-    return None
+    raise Refused("not permessage-deflate: " + pieces[0])
   }
   let mut terms = defaults
   for i in 1..<pieces.length() {
@@ -179,13 +193,13 @@ pub fn Extension::decode(value : StringView) -> Extension? {
     match lower(key) {
       "server_no_context_takeover" =>
         if raw is Some(_) {
-          return None
+          raise Refused("server_no_context_takeover takes no value")
         } else {
           terms = { ..terms, server_takeover: false, }
         }
       "client_no_context_takeover" =>
         if raw is Some(_) {
-          return None
+          raise Refused("client_no_context_takeover takes no value")
         } else {
           terms = { ..terms, client_takeover: false, }
         }
@@ -194,9 +208,9 @@ pub fn Extension::decode(value : StringView) -> Extension? {
           Some(text) =>
             match bits(text) {
               Some(w) => terms = { ..terms, server_window: w, }
-              None => return None
+              None => raise Refused("invalid server_max_window_bits: " + text)
             }
-          None => return None
+          None => raise Refused("server_max_window_bits requires a value")
         }
       "client_max_window_bits" =>
         match raw {
@@ -208,14 +222,14 @@ pub fn Extension::decode(value : StringView) -> Extension? {
                   client_window: w,
                   client_window_named: true,
                 }
-              None => return None
+              None => raise Refused("invalid client_max_window_bits: " + text)
             }
           None => terms = { ..terms, client_window_named: true, }
         }
-      _ => return None
+      other => raise Refused("unknown permessage-deflate parameter: " + other)
     }
   }
-  Some(terms)
+  terms
 }
 
 ///|
@@ -251,9 +265,8 @@ fn bits(text : String) -> Int32? {
 pub fn offers(header : StringView) -> Array[Extension] {
   let out : Array[Extension] = []
   for piece in pieces(header.to_owned(), ',') {
-    match Extension::decode(piece[:]) {
-      Some(terms) => out.push(terms)
-      None => ()
+    out.push(Extension::decode(piece[:])) catch {
+      _ => ()
     }
   }
   out

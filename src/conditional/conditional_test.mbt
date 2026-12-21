@@ -46,35 +46,45 @@ test "a field value is written and read the same way round" {
       @conditional.Tag::new(""),
       @conditional.Tag::new("a,b"),
     ] {
-    assert_eq(@conditional.Tag::decode(tag.encode()[:]), Some(tag))
+    assert_eq(@conditional.Tag::decode(tag.encode()[:]), tag)
   }
   // Unquoted is not an entity-tag, however much it looks like one.
-  assert_eq(@conditional.Tag::decode("xyzzy"), None)
-  assert_eq(@conditional.Tag::decode("W/xyzzy"), None)
-  assert_eq(@conditional.Tag::decode("\"unclosed"), None)
-  assert_eq(@conditional.Tag::decode(""), None)
+  for bad in ["xyzzy", "W/xyzzy", "\"unclosed", ""] {
+    let failed = try {
+      ignore(@conditional.Tag::decode(bad[:]))
+      false
+    } catch {
+      _ => true
+    }
+    assert_true(failed)
+  }
 }
 
 ///|
 /// A comma inside an opaque-tag is allowed by `etagc` (§8.8.3), so the list is
 /// split outside the quotes or not at all.
 test "a list of tags splits outside the quotes" {
-  assert_eq(@conditional.Tags::decode("*"), Some(@conditional.Any))
+  assert_eq(@conditional.Tags::decode("*"), @conditional.Any)
   assert_eq(
     @conditional.Tags::decode("\"a\", W/\"b\""),
-    Some(
-      @conditional.These([
-        @conditional.Tag::new("a"),
-        @conditional.Tag::new("b", weak=true),
-      ]),
-    ),
+    @conditional.These([
+      @conditional.Tag::new("a"),
+      @conditional.Tag::new("b", weak=true),
+    ]),
   )
   assert_eq(
     @conditional.Tags::decode("\"a,b\""),
-    Some(@conditional.These([@conditional.Tag::new("a,b")])),
+    @conditional.These([@conditional.Tag::new("a,b")]),
   )
-  assert_eq(@conditional.Tags::decode("\"a\", bare"), None)
-  assert_eq(@conditional.Tags::decode(""), None)
+  for bad in ["\"a\", bare", ""] {
+    let failed = try {
+      ignore(@conditional.Tags::decode(bad[:]))
+      false
+    } catch {
+      _ => true
+    }
+    assert_true(failed)
+  }
   assert_eq(
     @conditional.These([
       @conditional.Tag::new("a"),
@@ -90,18 +100,24 @@ test "a list of tags splits outside the quotes" {
 test "If-Range takes a tag or a date" {
   assert_eq(
     @conditional.Validator::decode("\"xyzzy\""),
-    Some(@conditional.Marked(@conditional.Tag::new("xyzzy"))),
+    @conditional.Marked(@conditional.Tag::new("xyzzy")),
   )
   assert_eq(
     @conditional.Validator::decode("W/\"xyzzy\""),
-    Some(@conditional.Marked(@conditional.Tag::new("xyzzy", weak=true))),
+    @conditional.Marked(@conditional.Tag::new("xyzzy", weak=true)),
   )
   let moment = at("Sun, 06 Nov 1994 08:49:37 GMT")
   assert_eq(
     @conditional.Validator::decode("Sun, 06 Nov 1994 08:49:37 GMT"),
-    Some(@conditional.Dated(moment)),
+    @conditional.Dated(moment),
   )
-  assert_eq(@conditional.Validator::decode("not a date"), None)
+  let failed = try {
+    ignore(@conditional.Validator::decode("not a date"[:]))
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(failed)
   assert_eq(
     @conditional.Dated(moment).encode(),
     "Sun, 06 Nov 1994 08:49:37 GMT",

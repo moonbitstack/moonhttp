@@ -161,9 +161,21 @@ pub fn Tag::encode(self : Tag) -> String {
 }
 
 ///|
-/// Read one entity-tag. `None` when it is not one — usually an unquoted value,
-/// which §8.8.3 has no room for.
-pub fn Tag::decode(text : StringView) -> Tag? {
+#derive(Eq, Debug)
+pub(all) suberror Refused {
+  Refused(String)
+}
+
+///|
+pub extend Refused with Eq::{equal, not_equal}
+
+///|
+pub extend Refused with Debug::{to_repr}
+
+///|
+/// Read one entity-tag. Raises `Refused` when it is not one — usually an
+/// unquoted value, which §8.8.3 has no room for.
+pub fn Tag::decode(text : StringView) -> Tag raise Refused {
   let text = trim(text)
   let (text, weak) = if text.length() >= 2 &&
     text[0].to_int() == 0x57 &&
@@ -175,9 +187,9 @@ pub fn Tag::decode(text : StringView) -> Tag? {
   if text.length() < 2 ||
     text[0].to_int() != 0x22 ||
     text[text.length() - 1].to_int() != 0x22 {
-    return None
+    raise Refused("invalid entity-tag: " + text.to_owned())
   }
-  Some({ text: text[1:text.length() - 1].to_owned(), weak, })
+  { text: text[1:text.length() - 1].to_owned(), weak, }
 }
 
 ///|
@@ -202,15 +214,15 @@ pub fn Tags::encode(self : Tags) -> String {
 /// Read a whole field value.
 ///
 /// Commas are found outside the quotes: `,` is in the `etagc` set (§8.8.3), so a
-/// tag may contain one. `None` when any member is not an entity-tag — §13.1.1
-/// has no reading for half a list.
-pub fn Tags::decode(text : StringView) -> Tags? {
+/// tag may contain one. Raises `Refused` when any member is not an entity-tag —
+/// §13.1.1 has no reading for half a list.
+pub fn Tags::decode(text : StringView) -> Tags raise Refused {
   let text = trim(text)
   if text.length() == 0 {
-    return None
+    raise Refused("empty entity-tag list")
   }
   if text == "*" {
-    return Some(Any)
+    return Any
   }
   let tags = []
   let mut start = 0
@@ -220,14 +232,12 @@ pub fn Tags::decode(text : StringView) -> Tags? {
     if c == 0x22 {
       quoted = !quoted
     } else if c == 0x2C && !quoted {
-      guard Tag::decode(text[start:i]) is Some(tag) else { return None }
-      tags.push(tag)
+      tags.push(Tag::decode(text[start:i]))
       start = i + 1
     }
   }
-  guard Tag::decode(text[start:]) is Some(tag) else { return None }
-  tags.push(tag)
-  Some(These(tags))
+  tags.push(Tag::decode(text[start:]))
+  These(tags)
 }
 
 ///|
@@ -235,20 +245,17 @@ pub fn Tags::decode(text : StringView) -> Tags? {
 ///
 /// The first two characters tell them apart, as §13.1.5 says: only an
 /// entity-tag starts with a quote, only a weak one with `W/`.
-pub fn Validator::decode(text : StringView) -> Validator? {
+pub fn Validator::decode(text : StringView) -> Validator raise Refused {
   let text = trim(text)
   if text.length() == 0 {
-    return None
+    raise Refused("empty If-Range validator")
   }
   if text[0].to_int() == 0x22 ||
     (text.length() >= 2 && text[0].to_int() == 0x57 && text[1].to_int() == 0x2F) {
-    return match Tag::decode(text) {
-      Some(tag) => Some(Marked(tag))
-      None => None
-    }
+    return Marked(Tag::decode(text))
   }
-  Some(Dated(@moondate.http(text))) catch {
-    _ => None
+  Dated(@moondate.http(text)) catch {
+    e => raise Refused("invalid If-Range date: " + e.to_string())
   }
 }
 
@@ -334,13 +341,20 @@ pub fn Ask::read(headers : ArrayView[(String, String)]) -> Ask {
         if unmodified_since is None {
           unmodified_since = date(pair.1)
         }
-      "if-range" => if ranging is None { ranging = Validator::decode(pair.1) }
+      "if-range" =>
+        if ranging is None {
+          ranging = Some(Validator::decode(pair.1)) catch { _ => None }
+        }
       _ => ()
     }
   }
   {
-    matching: Tags::decode(matching.to_string()),
-    none_matching: Tags::decode(none_matching.to_string()),
+    matching: Some(Tags::decode(matching.to_string())) catch {
+      _ => None
+    },
+    none_matching: Some(Tags::decode(none_matching.to_string())) catch {
+      _ => None
+    },
     modified_since,
     unmodified_since,
     ranging,

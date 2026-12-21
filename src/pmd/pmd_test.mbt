@@ -73,38 +73,34 @@ fn failed(
 ///|
 test "the four parameters read the way §7.1 writes them" {
   // Nothing named is everything at its default.
-  assert_eq(@pmd.Extension::decode("permessage-deflate"), Some(@pmd.defaults))
+  assert_eq(@pmd.Extension::decode("permessage-deflate"), @pmd.defaults)
   // A window named without a value: the offer leaves the choice to the server.
   assert_eq(
     @pmd.Extension::decode("permessage-deflate; client_max_window_bits"),
-    Some({ ..@pmd.defaults, client_window_named: true, }),
+    { ..@pmd.defaults, client_window_named: true, },
   )
   // All four, in the order §7.1 lists them.
   assert_eq(
     @pmd.Extension::decode(
       "permessage-deflate; server_no_context_takeover; client_no_context_takeover; server_max_window_bits=10; client_max_window_bits=12",
     ),
-    Some(
-      @pmd.Extension::new(
-        server_takeover=false,
-        client_takeover=false,
-        server_window=10,
-        client_window=12,
-        client_window_named=true,
-      ),
+    @pmd.Extension::new(
+      server_takeover=false,
+      client_takeover=false,
+      server_window=10,
+      client_window=12,
+      client_window_named=true,
     ),
   )
   // Case-insensitive names, and space around the semicolons.
-  assert_true(
-    @pmd.Extension::decode("Permessage-Deflate ;  SERVER_max_window_bits = 9")
-    is Some(terms) &&
-    terms.server_window == 9,
+  assert_eq(
+    @pmd.Extension::decode("Permessage-Deflate ;  SERVER_max_window_bits = 9").server_window,
+    9,
   )
   // A quoted value means what the bare token means (§5.6.6).
-  assert_true(
-    @pmd.Extension::decode("permessage-deflate; server_max_window_bits=\"9\"")
-    is Some(terms) &&
-    terms.server_window == 9,
+  assert_eq(
+    @pmd.Extension::decode("permessage-deflate; server_max_window_bits=\"9\"").server_window,
+    9,
   )
 }
 
@@ -117,7 +113,13 @@ test "a value the grammar forbids is not read as a default" {
       "permessage-deflate; server_no_context_takeover=1", "permessage-deflate; client_max_window_bits=0",
       "permessage-deflate; x-frames=2", "x-webkit-deflate-frame", "deflate",
     ] {
-    assert_eq(@pmd.Extension::decode(value[:]), None)
+    let failed = try {
+      ignore(@pmd.Extension::decode(value[:]))
+      false
+    } catch {
+      _ => true
+    }
+    assert_true(failed)
   }
 }
 
@@ -144,7 +146,7 @@ test "the parameters are written the way they were read" {
   // Whatever either side writes, it reads back as the terms it wrote.
   for terms in [@pmd.defaults, all, ask] {
     for role in [@pmd.Role::Client, @pmd.Role::Server] {
-      assert_eq(@pmd.Extension::decode(terms.encode(role~)[:]), Some(terms))
+      assert_eq(@pmd.Extension::decode(terms.encode(role~)[:]), terms)
     }
   }
 }

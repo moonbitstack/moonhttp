@@ -51,7 +51,7 @@ fn main raise {
 
   // A resumed download asks for the rest of the file and states what it has.
   let asking = @conditional.Ask::new(ranging=@conditional.Marked(etag))
-  let specs = @range.decode("bytes=32-")
+  let specs = Some(@range.decode("bytes=32-")) catch { _ => None }
   println("Range          bytes=32-")
   println("If-Range       " + etag.encode())
   partial("still the same file", asking, etag, specs)

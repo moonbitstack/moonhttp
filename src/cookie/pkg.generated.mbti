@@ -14,6 +14,13 @@ pub fn encode(ArrayView[(String, String)]) -> String
 pub fn get(StringView, StringView) -> String?
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Refused(String)
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -28,7 +35,7 @@ pub(all) struct Cookie {
   http_only : Bool
   same_site : SameSite?
 }
-pub fn Cookie::decode(StringView) -> Self?
+pub fn Cookie::decode(StringView) -> Self raise Refused
 pub fn Cookie::encode(Self) -> String
 pub fn Cookie::equal(Self, Self) -> Bool
 pub fn Cookie::new(String, String, expires? : @moondate.Moment, max_age? : Int32, domain? : String, path? : String?, secure? : Bool, http_only? : Bool, same_site? : SameSite?) -> Self

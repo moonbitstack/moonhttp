@@ -163,7 +163,24 @@ fn spec(text : StringView) -> Spec? {
 ///
 /// An empty range-set is not a range request either — `bytes=` names no range,
 /// and serving everything is the right reading of it.
-pub fn decode(value : StringView, unit~ : String = unit) -> Array[Spec]? {
+
+///|
+#derive(Eq, Debug)
+pub(all) suberror Refused {
+  Refused(String)
+}
+
+///|
+pub extend Refused with Eq::{equal, not_equal}
+
+///|
+pub extend Refused with Debug::{to_repr}
+
+///|
+pub fn decode(
+  value : StringView,
+  unit~ : String = unit,
+) -> Array[Spec] raise Refused {
   let value = trim(value)
   let mut eq = -1
   for i = 0; i < value.length(); i = i + 1 {
@@ -173,10 +190,10 @@ pub fn decode(value : StringView, unit~ : String = unit) -> Array[Spec]? {
     }
   }
   if eq < 0 {
-    return None
+    raise Refused("Range missing '='")
   }
   if trim(value[0:eq]).to_owned() != unit {
-    return None
+    raise Refused("unsupported Range unit")
   }
   let specs = []
   let rest = value[eq + 1:]
@@ -186,16 +203,18 @@ pub fn decode(value : StringView, unit~ : String = unit) -> Array[Spec]? {
       let piece = trim(rest[from:i])
       // §5.6.1 lets a list carry empty elements; they are skipped, not refused.
       if piece.length() > 0 {
-        guard spec(piece) is Some(one) else { return None }
+        guard spec(piece) is Some(one) else {
+          raise Refused("invalid Range spec: " + piece.to_owned())
+        }
         specs.push(one)
       }
       from = i + 1
     }
   }
   if specs.length() == 0 {
-    return None
+    raise Refused("empty Range set")
   }
-  Some(specs)
+  specs
 }
 
 ///|
@@ -403,7 +422,7 @@ pub fn Content::encode(self : Content) -> String {
 /// on the strength of an invalid `Content-Range`. So a last position before the
 /// first, or a complete length that does not reach past the last position, is
 /// refused here rather than repaired.
-pub fn Content::decode(value : StringView) -> Content? {
+pub fn Content::decode(value : StringView) -> Content raise Refused {
   let value = trim(value)
   let mut space = -1
   for i = 0; i < value.length(); i = i + 1 {
@@ -413,7 +432,7 @@ pub fn Content::decode(value : StringView) -> Content? {
     }
   }
   if space <= 0 {
-    return None
+    raise Refused("Content-Range missing unit separator")
   }
   let unit = value[0:space].to_owned()
   let rest = trim(value[space + 1:])
@@ -425,21 +444,25 @@ pub fn Content::decode(value : StringView) -> Content? {
     }
   }
   if slash < 0 {
-    return None
+    raise Refused("Content-Range missing '/'")
   }
   let range = rest[0:slash]
   let whole = rest[slash + 1:]
   let complete = if whole.to_owned() == "*" {
     None
   } else {
-    guard digits(whole) is Some(complete) else { return None }
+    guard digits(whole) is Some(complete) else {
+      raise Refused("invalid Content-Range complete length")
+    }
     Some(complete)
   }
   if range.to_owned() == "*" {
     // §14.4: the unsatisfied form has to say how long the whole is, or it
     // carries no information at all.
-    guard complete is Some(_) else { return None }
-    return Some({ unit, part: None, complete, })
+    guard complete is Some(_) else {
+      raise Refused("unsatisfied Content-Range missing complete length")
+    }
+    return { unit, part: None, complete, }
   }
   let mut dash = -1
   for i = 0; i < range.length(); i = i + 1 {
@@ -449,17 +472,21 @@ pub fn Content::decode(value : StringView) -> Content? {
     }
   }
   if dash < 0 {
-    return None
+    raise Refused("Content-Range missing '-'")
   }
-  guard digits(range[0:dash]) is Some(at) else { return None }
-  guard digits(range[dash + 1:]) is Some(last) else { return None }
+  guard digits(range[0:dash]) is Some(at) else {
+    raise Refused("invalid Content-Range first position")
+  }
+  guard digits(range[dash + 1:]) is Some(last) else {
+    raise Refused("invalid Content-Range last position")
+  }
   if last < at {
-    return None
+    raise Refused("Content-Range last position before first")
   }
   if complete is Some(complete) && complete <= last {
-    return None
+    raise Refused("Content-Range complete length does not pass last position")
   }
-  Some({ unit, part: Some({ at, last, }), complete, })
+  { unit, part: Some({ at, last, }), complete, }
 }
 
 ///|

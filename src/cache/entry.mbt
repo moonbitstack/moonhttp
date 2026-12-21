@@ -111,9 +111,8 @@ pub fn Entry::read(
     last_modified: date(headers, "last-modified"),
     etag: match find(headers, "etag") {
       Some(text) =>
-        match @conditional.Tag::decode(trim(text)[:]) {
-          Some(tag) => Some(tag)
-          None => None
+        Some(@conditional.Tag::decode(trim(text)[:])) catch {
+          _ => None
         }
       None => None
     },

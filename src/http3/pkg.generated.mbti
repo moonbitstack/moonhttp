@@ -46,13 +46,15 @@ pub fn response(String, Array[@header.Header], Bytes) -> Bytes
 
 pub fn serve(Bytes, (Request) -> Response) -> Bytes raise Refused
 
-pub fn settings(Array[(UInt64, UInt64)]) -> Bytes
+pub let settings : Settings
 
 pub let websocket : String
 
 pub fn websocket_request(String, String, String, Array[@header.Header]) -> Bytes
 
 pub fn websocket_response(Request, settings~ : Settings, headers? : Array[@header.Header]) -> Response
+
+pub fn write_settings(Array[(UInt64, UInt64)]) -> Bytes
 
 // Errors
 #derive(Eq, @debug.Debug)
