@@ -1,6 +1,6 @@
 name = "moonbitstack/moonhttp"
 
-version = "0.17.0"
+version = "0.18.0"
 
 readme = "README.md"
 
@@ -52,7 +52,9 @@ keywords = [
   "rfc9220",
   "rfc8441",
   "rfc6265",
-  "moonbit",
+  "hyper",
+  "h2",
+  "quiche",
 ]
 
 description = "HTTP formats for MoonBit with no I/O: HTTP/1 to HTTP/3, WebSocket, SSE and multipart."

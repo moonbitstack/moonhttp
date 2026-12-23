@@ -1,0 +1,3 @@
+predicate valid_status_code(code : Int) {
+  code >= 100 && code <= 599
+}
