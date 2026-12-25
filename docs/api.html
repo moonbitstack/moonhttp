@@ -58,7 +58,7 @@
 <a href="#http1"><span>17</span>http1</a>
 <a href="#http2"><span>18</span>http2</a>
 <a href="#http3"><span>19</span>http3</a>
-</nav><p class="count" id="hits">413 entries</p></aside>
+</nav><p class="count" id="hits">412 entries</p></aside>
 <div class="ref">
 <section class="pkg" id="form">
 <div class="pkg-head"><span class="no">01</span><h2><span class="at">@</span>form</h2><span class="spec">WHATWG</span></div>
@@ -370,20 +370,6 @@ warm through a proxy that would otherwise close it.
 <div class="item" data-k="fn"><span class="kind">fn</span><div><pre class="sig"><span class="k">fn</span> decode(input : <span class="ty">StringView</span>) <span class="op">-&gt;</span> <span class="ty">Array</span>[<span class="ty">Event</span>]</pre><p class="item-doc">Read a stream of frames.  Anything the format does not define is ignored rather than refused — an unknown field name, a line with no colon, a stray carriage return. That is what the specification says to do, and it is what lets the format grow.  A trailing partial frame, one not yet closed by a blank line, is left out: it has not been dispatched and is not an event yet.</p></div></div>
 <div class="item" data-k="fn"><span class="kind">fn</span><div><pre class="sig"><span class="k">fn</span> events(input : <span class="ty">StringView</span>) <span class="op">-&gt;</span> <span class="ty">Array</span>[<span class="ty">Event</span>]</pre><p class="item-doc">The events an <code>EventSource</code> dispatches from a stream: what a browser hands its listeners, where [<code>decode</code>] answers the frames as they were written.  Three rules differ, all from the specification&#x27;s &quot;Interpreting an event stream&quot;. A frame with no <code>data:</code> line dispatches nothing, so a comment or a lone <code>retry:</code> is not an event. The type is always set, <code>message</code> when the frame named none or named the empty string. And <code>id</code> and <code>retry</code> are the stream&#x27;s, not the frame&#x27;s: each holds the last value the stream set until a later line changes it, which is what a client sends back as <code>Last-Event-ID</code> and waits before reconnecting.  A trailing frame not yet closed by a blank line is left out, as in <code>decode</code>.</p></div></div>
 <div class="item" data-k="let"><span class="kind">let</span><div><pre class="sig"><span class="k">let</span> media_type : <span class="ty">String</span> = &quot;text/event-stream&quot;</pre><p class="item-doc">The media type an event stream is served as.</p></div></div>
-<div class="item" data-k="struct"><span class="kind">struct</span><div><pre class="sig"><span class="k">struct</span> <span class="ty">Parser</span> {
-  priv raw : <span class="ty">Bool</span>
-  priv line_buf : <span class="ty">StringBuilder</span>
-  priv data_buf : <span class="ty">StringBuilder</span>
-  priv comment_buf : <span class="ty">StringBuilder</span>
-  priv mut kind : <span class="ty">String</span><span class="op">?</span>
-  priv mut id : <span class="ty">String</span><span class="op">?</span>
-  priv mut retry_ms : <span class="ty">Int32</span><span class="op">?</span>
-  priv mut started : <span class="ty">Bool</span>
-  priv mut has_data : <span class="ty">Bool</span>
-  priv mut pending_cr : <span class="ty">Bool</span>
-  priv mut at_start : <span class="ty">Bool</span>
-  priv mut utf8_tail : <span class="ty">Array</span>[<span class="ty">Byte</span>]
-}</pre><p class="item-doc">Incremental cross-chunk Server-Sent Events parser.  Handles arbitrary chunk boundaries, including <code>\r</code> | <code>\n</code> split across chunks, multi-byte UTF-8 sequences split across <code>push_bytes</code> calls, optional leading BOM, and <code>Last-Event-ID</code> / <code>retry</code> stream state across frames.</p></div></div>
 <div class="item" data-k="fn"><span class="kind">fn</span><div><pre class="sig"><span class="k">fn</span> <span class="ty">Parser</span>::new(raw~ : <span class="ty">Bool</span> = false) <span class="op">-&gt;</span> <span class="ty">Parser</span></pre><p class="item-doc">Create a new incremental SSE parser.  When <code>raw</code> is <code>false</code> (default, EventSource mode), only frames with at least one <code>data:</code> line dispatch an event, <code>kind</code> defaults to <code>&quot;message&quot;</code>, and <code>id</code> / <code>retry</code> persist across frames. When <code>raw</code> is <code>true</code>, every non-empty frame is emitted as-is, matching <code>decode</code>.</p></div></div>
 <div class="item" data-k="fn"><span class="kind">fn</span><div><pre class="sig"><span class="k">fn</span> <span class="ty">Parser</span>::reset(self : <span class="ty">Parser</span>) <span class="op">-&gt;</span> <span class="ty">Unit</span></pre><p class="item-doc">Reset all parser buffers and stream state (<code>last_id</code>, <code>retry</code>).</p></div></div>
 <div class="item" data-k="fn"><span class="kind">fn</span><div><pre class="sig"><span class="k">fn</span> <span class="ty">Parser</span>::last_id(self : <span class="ty">Parser</span>) <span class="op">-&gt;</span> <span class="ty">String</span><span class="op">?</span></pre><p class="item-doc">Return the most recent valid <code>Last-Event-ID</code> seen in the stream.</p></div></div>

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonhttp/sse"
 
 import {
@@ -31,9 +31,7 @@ pub fn Event::of(String) -> Self
 pub fn Event::ping(comment? : String) -> Self
 pub fn Event::to_repr(Self) -> @debug.Repr
 
-pub struct Parser {
-  // private fields
-}
+type Parser
 pub fn Parser::finish(Self) -> Array[Event]
 pub fn Parser::last_id(Self) -> String?
 pub fn Parser::new(raw? : Bool) -> Self

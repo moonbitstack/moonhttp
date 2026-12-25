@@ -7,19 +7,19 @@
 /// Handles arbitrary chunk boundaries, including `\r` | `\n` split across chunks,
 /// multi-byte UTF-8 sequences split across `push_bytes` calls, optional leading BOM,
 /// and `Last-Event-ID` / `retry` stream state across frames.
-pub struct Parser {
-  priv raw : Bool
-  priv line_buf : StringBuilder
-  priv data_buf : StringBuilder
-  priv comment_buf : StringBuilder
-  priv mut kind : String?
-  priv mut id : String?
-  priv mut retry_ms : Int32?
-  priv mut started : Bool
-  priv mut has_data : Bool
-  priv mut pending_cr : Bool
-  priv mut at_start : Bool
-  priv mut utf8_tail : Array[Byte]
+struct Parser {
+  raw : Bool
+  line_buf : StringBuilder
+  data_buf : StringBuilder
+  comment_buf : StringBuilder
+  mut kind : String?
+  mut id : String?
+  mut retry_ms : Int32?
+  mut started : Bool
+  mut has_data : Bool
+  mut pending_cr : Bool
+  mut at_start : Bool
+  mut utf8_tail : Array[Byte]
 }
 
 ///|
