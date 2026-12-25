@@ -262,25 +262,23 @@ fn field(
 /// or the two together counting once.
 fn lines(s : StringView) -> Array[String] {
   let out : Array[String] = []
-  let piece = StringBuilder()
+  let mut seg_start = 0
   let mut i = 0
   while i < s.length() {
     let c = s.at(i).to_int()
     if c == 0x0D {
-      out.push(piece.to_string())
-      piece.reset()
+      out.push(s[seg_start:i].to_owned())
       if i + 1 < s.length() && s.at(i + 1).to_int() == 0x0A {
         i += 1
       }
+      seg_start = i + 1
     } else if c == 0x0A {
-      out.push(piece.to_string())
-      piece.reset()
-    } else {
-      piece.write_view(s[i:i + 1])
+      out.push(s[seg_start:i].to_owned())
+      seg_start = i + 1
     }
     i += 1
   }
-  out.push(piece.to_string())
+  out.push(s[seg_start:s.length()].to_owned())
   out
 }
 

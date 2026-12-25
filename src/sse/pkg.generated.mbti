@@ -15,6 +15,15 @@ pub let media_type : String
 // Errors
 
 // Types and methods
+pub struct Encoder {
+  space : Bool
+}
+pub fn Encoder::comment(Self, StringView) -> Bytes
+pub fn Encoder::data(Self, StringView, kind? : String, id? : String) -> Bytes
+pub fn Encoder::event(Self, Event) -> Bytes
+pub fn Encoder::new(space? : Bool) -> Self
+pub fn Encoder::retry(Self, Int32) -> Bytes
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Event {
   data : String
