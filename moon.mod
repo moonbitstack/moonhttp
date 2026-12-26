@@ -1,6 +1,6 @@
 name = "moonbitstack/moonhttp"
 
-version = "0.19.0"
+version = "0.19.1"
 
 readme = "README.md"
 
@@ -66,7 +66,7 @@ import {
   "moonbitstack/moonbase@0.8.0",
   "moonbitstack/moonmime@0.4.2",
   "moonbitstack/moonurl@0.4.2",
-  "moonbitstack/moonzip@0.8.0",
+  "moonbitstack/moonzip@0.8.1",
   "moonbitlang/async@0.22.11",
 }
 
