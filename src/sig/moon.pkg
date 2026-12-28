@@ -1,0 +1,13 @@
+import {
+  "moonbitstack/moonhttp/sfv",
+  "moonbitstack/mooncrypt/spec",
+  "moonbitstack/moonward",
+  "moonbitstack/moondate",
+}
+
+import {
+  "moonbitstack/moonhttp/sig",
+  "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/spec",
+  "moonbitstack/moondate",
+} for "test"

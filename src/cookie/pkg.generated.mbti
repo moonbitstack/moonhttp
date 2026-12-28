@@ -4,16 +4,38 @@ package "moonbitstack/moonhttp/cookie"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moondate",
+  "moonbitstack/moonward",
 }
 
 // Values
+pub fn check_no_ctl(StringView, label? : String) -> Unit raise PrefixError
+
+pub fn clamp_max_age(Int64) -> Int64
+
 pub fn decode(StringView) -> Array[(String, String)]
 
 pub fn encode(ArrayView[(String, String)]) -> String
 
 pub fn get(StringView, StringView) -> String?
 
+pub let max_age_cap_secs : Int64
+
+pub fn validate_bis(String, String, secure? : Bool, domain? : String, path? : String, partitioned? : Bool) -> Unit raise PrefixError
+
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror PrefixError {
+  ControlChar(String)
+  InsecurePrefix(String)
+  HostPrefixDomain(String)
+  HostPrefixPath(String)
+  PartitionedNotSecure(String)
+}
+pub fn PrefixError::equal(Self, Self) -> Bool
+pub fn PrefixError::not_equal(Self, Self) -> Bool
+pub fn PrefixError::to_repr(Self) -> @debug.Repr
+pub impl @moonward.ErrorClassified for PrefixError
+
 #derive(Eq, @debug.Debug)
 pub(all) suberror Refused {
   Refused(String)

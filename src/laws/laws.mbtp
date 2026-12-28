@@ -1,3 +1,11 @@
 predicate valid_status_code(code : Int) {
   code >= 100 && code <= 599
 }
+
+predicate valid_window(win : Int) {
+  win >= 0 && win <= 2147483647
+}
+
+predicate valid_urgency(u : Int) {
+  u >= 0 && u <= 7
+}

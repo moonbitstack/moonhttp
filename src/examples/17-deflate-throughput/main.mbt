@@ -46,9 +46,8 @@ fn measure(payload : Bytes) -> (Int32, Double) {
   let mut best = 1.0e18
   let mut size = 0
   for run in 0..<7 {
-    let deflater = @deflate.Deflater::new(takeover=false)
     let start = @bench.monotonic_clock_start()
-    let wire = deflater.compress(payload[:])
+    let wire = @zip.deflate(payload[:])
     let took = @bench.monotonic_clock_end(start)
     size = wire.length()
     // The first two runs pay for whatever the machine has not warmed up yet.

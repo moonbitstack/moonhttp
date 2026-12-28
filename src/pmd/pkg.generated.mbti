@@ -2,9 +2,10 @@
 package "moonbitstack/moonhttp/pmd"
 
 import {
+  "moonbitlang/core/buffer",
   "moonbitlang/core/debug",
-  "moonbitstack/moonhttp/deflate",
   "moonbitstack/moonhttp/ws",
+  "moonbitstack/moonzip/deflate",
 }
 
 // Values
@@ -43,9 +44,13 @@ pub fn Extension::to_repr(Self) -> @debug.Repr
 
 pub struct Reader {
   inner : @ws.Reader
-  inflater : @deflate.Inflater
+  inflater : @deflate.Reader
+  frag_buf : @buffer.Buffer
+  takeover : Bool
+  limit : Int32
   mut compressed : Bool
   mut in_message : Bool
+  mut msg_out : Int32
 }
 pub fn Reader::feed(Self, @ws.Frame, compressed? : Bool) -> @ws.Step raise @ws.Refused
 pub fn Reader::new(extension? : Extension, role? : Role, limit? : Int32) -> Self
@@ -60,11 +65,12 @@ pub fn Role::not_equal(Self, Self) -> Bool
 pub fn Role::to_repr(Self) -> @debug.Repr
 
 pub struct Writer {
-  deflater : @deflate.Deflater
+  deflater : @deflate.Writer
+  takeover : Bool
   threshold : Int32
 }
 pub fn Writer::frame(Self, @ws.Opcode, BytesView, fin? : Bool) -> (@ws.Frame, Bool)
-pub fn Writer::new(extension? : Extension, role? : Role, threshold? : Int32) -> Self
+pub fn Writer::new(extension? : Extension, role? : Role, threshold? : Int32, level? : Int32) -> Self
 
 // Type aliases
 

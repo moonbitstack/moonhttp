@@ -186,6 +186,36 @@ pub fn Incoming::end(Self) -> Unit raise Refused
 pub fn Incoming::feed(Self, Bytes) -> Array[Part] raise Refused
 pub fn Incoming::new(limit? : UInt64, chunk? : Int32) -> Self
 
+pub struct Mux {
+  is_client : Bool
+  mut next_stream_id : UInt64
+  mut datagram_enabled : Bool
+  streams : Map[UInt64, Array[Byte]]
+  events : Array[MuxEvent]
+  writes : Array[(UInt64, Bytes)]
+}
+pub fn Mux::datagram_enabled(Self) -> Bool
+pub fn Mux::enable_datagram(Self) -> Unit
+pub fn Mux::feed_stream(Self, UInt64, BytesView, fin? : Bool) -> Unit
+pub fn Mux::new(is_client? : Bool) -> Self
+pub fn Mux::open_request_stream(Self) -> UInt64
+pub fn Mux::poll_event(Self) -> MuxEvent?
+pub fn Mux::queue_write(Self, UInt64, BytesView) -> Unit
+pub fn Mux::take_stream_writes(Self) -> Array[(UInt64, Bytes)]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MuxEvent {
+  StreamOpened(UInt64)
+  Headers(stream_id~ : UInt64, payload~ : Bytes)
+  Data(stream_id~ : UInt64, payload~ : Bytes)
+  Finished(UInt64)
+  DatagramEnabled
+  ClosedCriticalStream(UInt64)
+}
+pub fn MuxEvent::equal(Self, Self) -> Bool
+pub fn MuxEvent::not_equal(Self, Self) -> Bool
+pub fn MuxEvent::to_repr(Self) -> @debug.Repr
+
 #derive(Eq, @debug.Debug)
 pub(all) enum On {
   Control

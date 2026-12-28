@@ -11,11 +11,30 @@ import {
 // Values
 pub let control : Control
 
+pub fn encode_cache_status(ArrayView[CacheStatus]) -> String
+
 pub fn heuristically_cacheable(Int32) -> Bool
+
+pub fn parse_cache_status(StringView) -> Array[CacheStatus]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CacheStatus {
+  cache : String
+  hit : Bool?
+  fwd : FwdReason?
+  ttl : Int64?
+  key : String?
+  detail : String?
+  stored : Bool?
+}
+pub fn CacheStatus::equal(Self, Self) -> Bool
+pub fn CacheStatus::new(String, hit? : Bool, fwd? : FwdReason, ttl? : Int64, key? : String, detail? : String, stored? : Bool) -> Self
+pub fn CacheStatus::not_equal(Self, Self) -> Bool
+pub fn CacheStatus::to_repr(Self) -> @debug.Repr
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Control {
   max_age : Int32?
@@ -74,6 +93,22 @@ pub fn Entry::storable(Self, verb~ : @method.Method, request~ : Control, shared?
 pub fn Entry::to_repr(Self) -> @debug.Repr
 pub fn Entry::vary_matches(Self, ArrayView[(String, String)]) -> Bool
 pub fn Entry::verdict(Self, request~ : Control, presented~ : ArrayView[(String, String)], now~ : @moondate.Moment, shared? : Bool, connected? : Bool) -> Verdict
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FwdReason {
+  Bypass
+  Method
+  UriMiss
+  VaryMiss
+  Miss
+  Request
+  Stale
+  Partial
+  Other(String)
+}
+pub fn FwdReason::equal(Self, Self) -> Bool
+pub fn FwdReason::not_equal(Self, Self) -> Bool
+pub fn FwdReason::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Stale {

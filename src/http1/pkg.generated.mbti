@@ -4,6 +4,7 @@ package "moonbitstack/moonhttp/http1"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moonhttp/header",
+  "moonbitstack/moonhttp/limits",
 }
 
 // Values
@@ -13,6 +14,8 @@ pub fn chunked(BytesView) -> Chunk raise Refused
 
 pub let continue_ : Bytes
 
+pub fn early_hints(ArrayView[String]) -> Response
+
 pub fn last_chunk(trailers? : Array[@header.Header]) -> Bytes
 
 pub let limits : Limits
@@ -20,6 +23,8 @@ pub let limits : Limits
 pub fn phrase(Int32) -> String
 
 pub fn request(BytesView, limits? : Limits) -> (Request, Int32) raise Refused
+
+pub fn resolve_limits(unified? : @limits.Limits, max_head? : Int32, max_fields? : Int32) -> Limits
 
 pub fn response(BytesView, verb? : String, limits? : Limits) -> (Response, Int32) raise Refused
 

@@ -1,0 +1,102 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonhttp/webtrans"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub let cap_close_session : UInt64
+
+pub let cap_datagram : UInt64
+
+pub let cap_drain_session : UInt64
+
+pub let cap_wt_max_data : UInt64
+
+pub let cap_wt_max_streams_bidi : UInt64
+
+pub let cap_wt_max_streams_uni : UInt64
+
+pub let cap_wt_stream_data_blocked : UInt64
+
+pub fn decode_capsule(BytesView) -> (Capsule, Int32)? raise Refused
+
+pub fn decode_datagram(BytesView) -> (UInt64, Bytes) raise Refused
+
+pub fn encode_datagram(UInt64, BytesView) -> Bytes
+
+pub let settings_h3_datagram : UInt64
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Truncated
+  Malformed(String)
+  Closed(code~ : UInt32, reason~ : String)
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
+pub impl @moonward.ErrorClassified for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Capsule {
+  Datagram(Bytes)
+  CloseSession(code~ : UInt32, reason~ : String)
+  DrainSession
+  WtMaxData(UInt64)
+  WtMaxStreams(bidi~ : Bool, limit~ : UInt64)
+  WtStreamDataBlocked(UInt64)
+  Unknown(kind~ : UInt64, payload~ : Bytes)
+}
+pub fn Capsule::encode(Self) -> Bytes
+pub fn Capsule::equal(Self, Self) -> Bool
+pub fn Capsule::not_equal(Self, Self) -> Bool
+pub fn Capsule::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SessionState {
+  Open
+  Draining
+  Closed(code~ : UInt32, reason~ : String)
+}
+pub fn SessionState::equal(Self, Self) -> Bool
+pub fn SessionState::not_equal(Self, Self) -> Bool
+pub fn SessionState::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Transport {
+  Http3
+  Http2Capsule
+}
+pub fn Transport::equal(Self, Self) -> Bool
+pub fn Transport::not_equal(Self, Self) -> Bool
+pub fn Transport::to_repr(Self) -> @debug.Repr
+
+pub struct WebTransportSession {
+  session_id : UInt64
+  transport : Transport
+  mut state : SessionState
+  mut max_data : UInt64
+  mut max_streams_bidi : UInt64
+  mut max_streams_uni : UInt64
+  inbox : Array[Byte]
+  datagrams : Array[Bytes]
+  streams : Map[UInt64, Bool]
+}
+pub fn WebTransportSession::accept_stream(Self, UInt64, bidi? : Bool) -> Unit raise Refused
+pub fn WebTransportSession::close(Self, code? : UInt32, reason? : String) -> Bytes
+pub fn WebTransportSession::encode_datagram(Self, BytesView) -> Bytes raise Refused
+pub fn WebTransportSession::feed_capsules(Self, BytesView) -> Array[Capsule] raise Refused
+pub fn WebTransportSession::feed_datagram(Self, BytesView) -> Bytes? raise Refused
+pub fn WebTransportSession::new(UInt64, transport? : Transport, max_data? : UInt64, max_streams_bidi? : UInt64, max_streams_uni? : UInt64) -> Self
+pub fn WebTransportSession::state(Self) -> SessionState
+pub fn WebTransportSession::stream_count(Self) -> Int32
+pub fn WebTransportSession::take_datagrams(Self) -> Array[Bytes]
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,123 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonhttp/sfv"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moondate",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub fn decimal_to_double(Int64) -> Double
+
+pub let max_int : Int64
+
+pub let min_int : Int64
+
+pub fn parse_dict(StringView) -> SfvDict raise Refused
+
+pub fn parse_item(StringView) -> SfvItem raise Refused
+
+pub fn parse_list(StringView) -> SfvList raise Refused
+
+pub fn serialize_dict(SfvDict) -> String
+
+pub fn serialize_item(SfvItem) -> String
+
+pub fn serialize_list(SfvList) -> String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Syntax(at~ : Int32, what~ : String)
+  Range(String)
+  Overflow(String)
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
+pub impl @moonward.ErrorClassified for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum BareItem {
+  Int(Int64)
+  Decimal(Int64)
+  Str(String)
+  Token(String)
+  Bytes(Bytes)
+  Bool(Bool)
+  Date(@moondate.Moment)
+  DisplayString(String)
+}
+pub fn BareItem::equal(Self, Self) -> Bool
+pub fn BareItem::not_equal(Self, Self) -> Bool
+pub fn BareItem::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct InnerList {
+  items : Array[SfvItem]
+  params : Params
+}
+pub fn InnerList::equal(Self, Self) -> Bool
+pub fn InnerList::not_equal(Self, Self) -> Bool
+pub fn InnerList::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Member {
+  Item(SfvItem)
+  Inner(InnerList)
+}
+pub fn Member::equal(Self, Self) -> Bool
+pub fn Member::not_equal(Self, Self) -> Bool
+pub fn Member::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Params {
+  items : Array[(String, BareItem)]
+}
+pub fn Params::empty() -> Self
+pub fn Params::equal(Self, Self) -> Bool
+pub fn Params::get(Self, String) -> BareItem?
+pub fn Params::length(Self) -> Int32
+pub fn Params::not_equal(Self, Self) -> Bool
+pub fn Params::set(Self, String, BareItem) -> Unit
+pub fn Params::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SfvDict {
+  entries : Array[(String, Member)]
+}
+pub fn SfvDict::equal(Self, Self) -> Bool
+#alias("_[_]")
+pub fn SfvDict::get(Self, String) -> Member?
+pub fn SfvDict::iter(Self) -> Iter[(String, Member)]
+pub fn SfvDict::length(Self) -> Int32
+pub fn SfvDict::new() -> Self
+pub fn SfvDict::not_equal(Self, Self) -> Bool
+pub fn SfvDict::set(Self, String, Member) -> Unit
+pub fn SfvDict::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SfvItem {
+  value : BareItem
+  params : Params
+}
+pub fn SfvItem::equal(Self, Self) -> Bool
+pub fn SfvItem::not_equal(Self, Self) -> Bool
+pub fn SfvItem::of(BareItem, params? : Params) -> Self
+pub fn SfvItem::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SfvList {
+  items : Array[Member]
+}
+pub fn SfvList::equal(Self, Self) -> Bool
+pub fn SfvList::iter(Self) -> Iter[Member]
+pub fn SfvList::length(Self) -> Int32
+pub fn SfvList::not_equal(Self, Self) -> Bool
+pub fn SfvList::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

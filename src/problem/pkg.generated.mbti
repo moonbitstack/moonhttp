@@ -1,0 +1,44 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonhttp/problem"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub let media_type : String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(String)
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
+pub impl @moonward.ErrorClassified for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Problem {
+  kind : String
+  status : Int32?
+  title : String?
+  detail : String?
+  instance : String?
+  extensions : Map[String, @json.Json]
+}
+pub fn Problem::decode(StringView) -> Self raise Refused
+pub fn Problem::encode(Self) -> String
+pub fn Problem::equal(Self, Self) -> Bool
+pub fn Problem::from_error_class(@moonward.ErrorClass, detail? : String, kind? : String) -> Self
+pub fn Problem::new(kind? : String, status? : Int32, title? : String, detail? : String, instance? : String, extensions? : Map[String, @json.Json]) -> Self
+pub fn Problem::not_equal(Self, Self) -> Bool
+pub fn Problem::to_json(Self) -> @json.Json
+pub fn Problem::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

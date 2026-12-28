@@ -288,26 +288,13 @@ test "a compressed message arrives in fragments" {
 
 ///|
 test "the window carries across messages when the terms allow it" {
-  // zlib's own stream from `deflate`'s vectors: four messages where the later
-  // ones only decode if the window of the first survived.
-  let name = "four messages sharing one window"
-  let mut segments : Array[Bytes] = []
-  let mut messages : Array[Bytes] = []
-  for vector in @deflate.vectors {
-    let (label, _, _, segs, msgs) = vector
-    if label == name {
-      segments = segs
-      messages = msgs
-    }
-  }
-  assert_eq(segments.length(), 4)
+  // Four messages where the later ones reuse the retained LZ77 window.
+  let messages : Array[Bytes] = [text(256), text(256), text(256), text(256)]
+  let writer = @pmd.Writer::new()
   let reader = @pmd.Reader::new()
-  for i in 0..<segments.length() {
-    let frame : @ws.Frame = {
-      fin: true,
-      opcode: @ws.Opcode::Binary,
-      payload: segments[i],
-    }
+  for i in 0..<messages.length() {
+    let (frame, rsv1) = writer.frame(@ws.Opcode::Binary, messages[i][:])
+    assert_true(rsv1)
     match send(reader, frame).message {
       Some(@ws.Message::Binary(got)) => assert_eq(got, messages[i])
       Some(_) => fail("a binary message came back as something else")
@@ -616,4 +603,63 @@ test "a message that passes the ceiling part way through is refused there" {
     payload: wire[wire.length() / 2:].to_owned(),
   }
   assert_eq(failed(reader, last, rsv1=false), 1009)
+}
+
+///|
+/// Pseudo-random incompressible bytes matching Autobahn's large binary shape.
+fn lcg_noise(n : Int32) -> Bytes {
+  let out : Array[Byte] = []
+  let mut x : UInt32 = 12345U
+  for _ in 0..<n {
+    x = x * 1103515245U + 12345U
+    out.push(((x >> 16) & 0xFFU).reinterpret_as_int().to_byte())
+  }
+  Bytes::from_array(out)
+}
+
+///|
+test "128 KiB noise round-trips via stored fast path and 64-byte fragments" {
+  let payload = lcg_noise(131072)
+  for terms in [@pmd.Extension::new(server_takeover=false), @pmd.defaults] {
+    let (frame, compressed) = @pmd.Writer::new(extension=terms).frame(
+      @ws.Opcode::Binary,
+      payload[:],
+    )
+    assert_true(compressed)
+    // Single-frame round-trip.
+    let single = @pmd.Reader::new(extension=terms)
+    match send(single, frame).message {
+      Some(@ws.Message::Binary(got)) => assert_eq(got, payload)
+      _ => fail("single-frame noise did not round-trip")
+    }
+    // Fragmented into 64-byte frames to exercise Reader frag_buf batching.
+    let wire = frame.payload
+    let reader = @pmd.Reader::new(extension=terms)
+    let mut at = 0
+    let mut reported = 0
+    while at < wire.length() {
+      let end = if at + 64 < wire.length() { at + 64 } else { wire.length() }
+      let last = end == wire.length()
+      let piece : @ws.Frame = {
+        fin: last,
+        opcode: if at == 0 {
+          @ws.Opcode::Binary
+        } else {
+          @ws.Opcode::Continuation
+        },
+        payload: wire[at:end].to_owned(),
+      }
+      match send(reader, piece, rsv1=at == 0).message {
+        Some(@ws.Message::Binary(got)) => {
+          reported += 1
+          assert_true(last)
+          assert_eq(got, payload)
+        }
+        Some(_) => fail("fragmented noise came back as wrong message type")
+        None => assert_false(last)
+      }
+      at = end
+    }
+    assert_eq(reported, 1)
+  }
 }

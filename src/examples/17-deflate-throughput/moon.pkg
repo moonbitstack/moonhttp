@@ -2,6 +2,6 @@
 pkgtype(kind: "executable")
 
 import {
-  "moonbitstack/moonhttp/deflate",
+  "moonbitstack/moonzip/deflate" @zip,
   "moonbitlang/core/bench",
 }

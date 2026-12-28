@@ -2,9 +2,23 @@
 package "moonbitstack/moonhttp/laws"
 
 // Values
+pub fn add_window_safe(Int32, Int32) -> Int32
+
+pub fn allow_body_framing(Bool, Bool) -> Bool
+
 pub fn clamp_status_code(Int32) -> Int32
 
+pub fn clamp_urgency(Int32) -> Int32
+
+pub fn qpack_ric_wire(Int32, Int32) -> Int32
+
+pub fn range_span(Int32, Int32) -> Int32
+
+pub fn refill_tokens(Int32, Int32, Int32) -> Int32
+
 pub fn remaining_window_bytes(Int32, Int32) -> Int32
+
+pub fn spend_budget(Int32, Int32) -> Int32
 
 pub fn valid_stream_id(Int32) -> Bool
 

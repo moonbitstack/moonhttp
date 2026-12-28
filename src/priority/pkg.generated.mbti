@@ -1,0 +1,63 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonhttp/priority"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub fn decode_h2_update(BytesView) -> (Int32, ExtPriority) raise Refused
+
+pub fn decode_h3_update(BytesView) -> (UInt64, ExtPriority) raise Refused
+
+pub let default_priority : ExtPriority
+
+pub fn encode_h2_update(Int32, ExtPriority) -> Bytes raise Refused
+
+pub fn encode_h3_update(UInt64, ExtPriority) -> Bytes
+
+pub let h2_frame_type : Int32
+
+pub let h3_push_frame_type : UInt64
+
+pub let h3_request_frame_type : UInt64
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  InvalidUrgency(Int32)
+  Malformed(String)
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
+pub impl @moonward.ErrorClassified for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ExtPriority {
+  urgency : Int32
+  incremental : Bool
+}
+pub fn ExtPriority::encode(Self) -> String
+pub fn ExtPriority::equal(Self, Self) -> Bool
+pub fn ExtPriority::new(urgency? : Int32, incremental? : Bool) -> Self raise Refused
+pub fn ExtPriority::not_equal(Self, Self) -> Bool
+pub fn ExtPriority::parse(StringView) -> Self raise Refused
+pub fn ExtPriority::to_repr(Self) -> @debug.Repr
+
+pub struct PriorityScheduler {
+  quantum : Int32
+  // private fields
+}
+pub fn PriorityScheduler::credit_unused(Self, UInt64, Int32) -> Unit
+pub fn PriorityScheduler::new(quantum? : Int32) -> Self
+pub fn PriorityScheduler::next(Self) -> (UInt64, Int32)?
+pub fn PriorityScheduler::remove(Self, UInt64) -> Unit
+pub fn PriorityScheduler::set_priority(Self, UInt64, ExtPriority) -> Unit
+pub fn PriorityScheduler::set_ready(Self, UInt64, Bool) -> Unit
+
+// Type aliases
+
+// Traits

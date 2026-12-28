@@ -9,6 +9,10 @@ import {
 // Values
 pub fn entry(Int32) -> @header.Header?
 
+pub fn indexing_policy(BytesView) -> IndexingPolicy
+
+pub fn is_sensitive_name(BytesView) -> Bool
+
 pub let limit : Int32
 
 pub fn read_literal(BytesView, Int32) -> (Bytes, Int32) raise Refused
@@ -49,6 +53,16 @@ pub(all) struct Encoder {
 }
 pub fn Encoder::encode(Self, ArrayView[@header.Header]) -> Bytes
 pub fn Encoder::new(limit? : Int32, huffman? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum IndexingPolicy {
+  Indexed
+  WithoutIndexing
+  NeverIndexed
+}
+pub fn IndexingPolicy::equal(Self, Self) -> Bool
+pub fn IndexingPolicy::not_equal(Self, Self) -> Bool
+pub fn IndexingPolicy::to_repr(Self) -> @debug.Repr
 
 pub(all) struct Table {
   mut entries : Array[(Bytes, Bytes)]

@@ -1,0 +1,86 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonhttp/sig"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncrypt/spec",
+  "moonbitstack/moondate",
+  "moonbitstack/moonhttp/sfv",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub fn encode_digest(String, &@spec.Hash, BytesView) -> String
+
+pub fn mac_message(String, Message, SigParams, &@spec.Mac) -> (String, String) raise Refused
+
+pub fn parse_digest(StringView) -> Array[(String, Bytes)] raise Refused
+
+pub fn parse_want_digest(StringView) -> Array[(String, Int64)] raise Refused
+
+pub fn sign_message(String, Message, SigParams, &@spec.Signer) -> (String, String) raise Refused
+
+pub fn signature_base(Message, SigParams) -> String raise Refused
+
+pub fn verify_digest(StringView, String, &@spec.Hash, BytesView) -> Bool raise Refused
+
+pub fn verify_message(String, Message, SigParams, StringView, &@spec.Verifier, now? : @moondate.Moment) -> Bool raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(String)
+  MissingComponent(String)
+  UnknownAlgorithm(String)
+  Mismatch
+  Expired
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
+pub impl @moonward.ErrorClassified for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ComponentId {
+  name : String
+  params : @sfv.Params
+}
+pub fn ComponentId::equal(Self, Self) -> Bool
+pub fn ComponentId::not_equal(Self, Self) -> Bool
+pub fn ComponentId::of(String, params? : @sfv.Params) -> Self
+pub fn ComponentId::serialize(Self) -> String
+pub fn ComponentId::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Message {
+  method_ : String?
+  target_uri : String?
+  authority : String?
+  scheme : String?
+  request_target : String?
+  path : String?
+  query : String?
+  status : Int32?
+  fields : Array[(String, String)]
+}
+pub fn Message::new(method_? : String, target_uri? : String, authority? : String, scheme? : String, request_target? : String, path? : String, query? : String, status? : Int32, fields? : Array[(String, String)]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SigParams {
+  components : Array[ComponentId]
+  created : @moondate.Moment?
+  expires : @moondate.Moment?
+  nonce : String?
+  alg : String?
+  keyid : String?
+  tag : String?
+}
+pub fn SigParams::equal(Self, Self) -> Bool
+pub fn SigParams::new(Array[ComponentId], created? : @moondate.Moment, expires? : @moondate.Moment, nonce? : String, alg? : String, keyid? : String, tag? : String) -> Self
+pub fn SigParams::not_equal(Self, Self) -> Bool
+pub fn SigParams::serialize(Self) -> String
+pub fn SigParams::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

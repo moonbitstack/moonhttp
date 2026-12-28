@@ -1,0 +1,62 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonhttp/limits"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub fn spend(Int32, Int32, what? : String) -> Int32 raise Fault
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Fault {
+  Refused(String)
+  Exceeded(what~ : String, limit~ : Int32, got~ : Int32)
+}
+pub fn Fault::equal(Self, Self) -> Bool
+pub fn Fault::not_equal(Self, Self) -> Bool
+pub fn Fault::to_repr(Self) -> @debug.Repr
+pub impl @moonward.ErrorClassified for Fault
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Limits {
+  max_head_bytes : Int32
+  max_fields : Int32
+  max_frame_bytes : Int32
+  max_concurrent_streams : Int32
+  rst_rate_per_sec : Int32
+  max_continuation_frames : Int32
+  max_sse_event_bytes : Int32
+  max_pmd_output_bytes : Int32
+}
+pub fn Limits::defaults() -> Self
+pub fn Limits::equal(Self, Self) -> Bool
+pub fn Limits::generous() -> Self
+pub fn Limits::not_equal(Self, Self) -> Bool
+pub fn Limits::resolve(preset? : Self, config? : Self, max_head_bytes? : Int32, max_fields? : Int32, max_frame_bytes? : Int32, max_concurrent_streams? : Int32, rst_rate_per_sec? : Int32, max_continuation_frames? : Int32, max_sse_event_bytes? : Int32, max_pmd_output_bytes? : Int32, wins? : @moonknob.Wins) -> Self
+pub fn Limits::strict() -> Self
+pub fn Limits::to_repr(Self) -> @debug.Repr
+pub impl @moonknob.Mergeable for Limits
+
+pub struct Registry {
+  items : Array[&Extension]
+}
+pub fn Registry::decode_frame(Self, UInt64, BytesView) -> Bytes? raise Fault
+pub fn Registry::length(Self) -> Int32
+pub fn Registry::negotiate_ws(Self, StringView) -> String?
+pub fn Registry::new() -> Self
+pub fn Registry::register(Self, &Extension) -> Unit
+
+// Type aliases
+
+// Traits
+pub(open) trait Extension {
+  fn name(Self) -> String
+  fn handles_frame(Self, UInt64) -> Bool
+  fn decode_frame(Self, UInt64, BytesView) -> Bytes? raise Fault
+  fn negotiate_ws(Self, StringView) -> String?
+}

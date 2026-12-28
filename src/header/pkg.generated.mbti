@@ -6,6 +6,15 @@ import {
 }
 
 // Values
+pub fn negotiate_encoding(StringView, ArrayView[String]) -> String?
+
+pub fn negotiate_lang(StringView, ArrayView[String]) -> String?
+
+pub fn negotiate_media(StringView, ArrayView[String]) -> String?
+
+pub fn parse_accept(StringView) -> Array[Weighted]
+
+pub fn parse_links(StringView) -> Array[Link]
 
 // Errors
 
@@ -21,6 +30,26 @@ pub fn Header::equal(Self, Self) -> Bool
 pub fn Header::not_equal(Self, Self) -> Bool
 pub fn Header::of(String, String) -> Self
 pub fn Header::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Link {
+  target : String
+  params : Array[(String, String)]
+}
+pub fn Link::encode(Self) -> String
+pub fn Link::equal(Self, Self) -> Bool
+pub fn Link::new(String, params? : Array[(String, String)]) -> Self
+pub fn Link::not_equal(Self, Self) -> Bool
+pub fn Link::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Weighted {
+  value : String
+  quality : Int32
+}
+pub fn Weighted::equal(Self, Self) -> Bool
+pub fn Weighted::not_equal(Self, Self) -> Bool
+pub fn Weighted::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

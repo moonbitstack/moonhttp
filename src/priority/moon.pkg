@@ -1,0 +1,9 @@
+import {
+  "moonbitstack/moonhttp/sfv",
+  "moonbitstack/moonvar/quic" @varint,
+  "moonbitstack/moonward",
+}
+
+import {
+  "moonbitstack/moonhttp/priority",
+} for "test"
