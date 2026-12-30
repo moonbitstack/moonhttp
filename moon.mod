@@ -1,6 +1,6 @@
 name = "moonbitstack/moonhttp"
 
-version = "0.20.0"
+version = "0.20.1"
 
 readme = "README.md"
 
@@ -83,15 +83,15 @@ description = "HTTP formats for MoonBit with no I/O: HTTP/1 to HTTP/3, WebSocket
 
 import {
   "moonbitstack/moonvar@0.6.0",
-  "moonbitstack/moondate@0.5.0",
-  "moonbitstack/mooncrypt@0.9.0",
+  "moonbitstack/moondate@0.6.1",
+  "moonbitstack/mooncrypt@0.9.1",
   "moonbitstack/moonbase@0.9.0",
-  "moonbitstack/moonmime@0.5.0",
-  "moonbitstack/moonurl@0.5.0",
-  "moonbitstack/moonzip@0.9.0",
-  "moonbitstack/moonknob@0.5.0",
-  "moonbitstack/moonward@0.5.0",
-  "moonbitstack/moonjson@0.8.0",
+  "moonbitstack/moonmime@0.5.1",
+  "moonbitstack/moonurl@0.5.1",
+  "moonbitstack/moonzip@0.9.1",
+  "moonbitstack/moonknob@0.5.1",
+  "moonbitstack/moonward@0.5.1",
+  "moonbitstack/moonjson@0.8.1",
   "moonbitlang/async@0.22.11",
 }
 
