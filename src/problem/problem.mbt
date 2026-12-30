@@ -105,7 +105,7 @@ pub fn Problem::to_json(self : Problem) -> @json.Json {
 ///|
 /// Encode as UTF-8 JSON text.
 pub fn Problem::encode(self : Problem) -> String {
-  self.to_json().stringify()
+  @moonjson.dumps(self.to_json())
 }
 
 ///|
